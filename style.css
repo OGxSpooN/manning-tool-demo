@@ -69,3 +69,6 @@ footer{max-width:1200px;margin:0 auto;padding:16px;border-top:1px solid var(--bo
 .cards .card h2{margin-top:4px}
 .cards .card .btn{display:inline-block;text-decoration:none;background:var(--accent);color:#fff;border-color:var(--accent);margin-top:8px}
 @media (max-width:600px){main{padding:12px}h1{font-size:21px}.bar{grid-template-columns:110px 1fr 30px}th,td{padding:7px 8px}}
+
+.swipe{display:none;font-size:12px;color:var(--muted);margin:6px 0 0}
+@media (max-width:760px){.swipe{display:block}}

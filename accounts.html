@@ -158,7 +158,7 @@ function render() {
       <p class="caption">Health starts at 100. Expired card takes 30, no visit 60+ days 25, changed shops 20, duplicate 20, dormant 15, missing phone 10. Sorted lowest health first.</p></div>
       <label class="fld">Show<select id="filter">${filterOptions.map((o) => `<option value="${o[0]}"${o[0] === S.filter ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>
     </div>
-    ${shown.length > 0 ? `<div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th>Last visit</th><th>Last purchase</th><th>Last payment</th><th class="num">Balance</th><th>Payment on file</th><th>Health</th><th>Issues</th><th>Suggested action</th><th>Actions</th></tr></thead><tbody>
+    ${shown.length > 0 ? `<p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th>Last visit</th><th>Last purchase</th><th>Last payment</th><th class="num">Balance</th><th>Payment on file</th><th>Health</th><th>Issues</th><th>Suggested action</th><th>Actions</th></tr></thead><tbody>
       ${shown.map((e) => { const a = e.a; return `<tr><td>${esc(a.name)}<div class="sub">${esc(a.phone || "No phone")} · ${esc(a.email)}</div></td><td>${esc(a.shop)}</td><td>${shortDate(a.lastVisit)}<div class="sub">${daysSince(a.lastVisit)} days ago</div></td><td>${shortDate(a.lastPurchase)}</td><td>${shortDate(a.lastPayment)}</td><td class="num">${money(a.balance)}</td><td>${esc(a.cardExp ? a.pay + " exp " + a.cardExp : a.pay)}</td><td>${statusOf(e)}</td><td>${esc(e.issues.length ? e.issues.map((i) => ISSUE_LABEL[i]).join(", ") : "None")}</td><td>${esc(e.isFixed ? "Done" : actionOf(a, e.issues))}</td><td>${actionsOf(e)}</td></tr>`; }).join("")}
     </tbody></table></div>` : `<p>Nothing in this view right now. Pick another filter to see more accounts.</p>`}
     <button class="quiet" id="resetClicks">Reset clicks</button>
@@ -167,7 +167,7 @@ function render() {
   ${stopList.length > 0 ? `<section class="card">
     <h2>Tomorrow's stop list</h2>
     <p class="caption">Accounts you added to handle on tomorrow's route.</p>
-    <div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th>What to do</th><th class="num">Balance</th></tr></thead><tbody>
+    <p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th>What to do</th><th class="num">Balance</th></tr></thead><tbody>
       ${stopList.map((e) => `<tr><td>${esc(e.a.name)}</td><td>${esc(e.a.shop)}</td><td>${esc(e.isFixed ? "Done" : actionOf(e.a, e.issues))}</td><td class="num">${money(e.a.balance)}</td></tr>`).join("")}
     </tbody></table></div>
   </section>` : ""}

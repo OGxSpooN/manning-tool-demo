@@ -162,7 +162,7 @@ function render() {
   <section class="card">
     <div class="sec-head"><h2>This week at a glance (simulated day ${S.simDay})</h2>
       <div class="row"><button class="primary" id="simulate">Simulate day</button><button id="reset">Reset</button></div></div>
-    <div class="tbl"><table><thead><tr><th>Measure</th><th class="num">Value</th></tr></thead><tbody>
+    <p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>Measure</th><th class="num">Value</th></tr></thead><tbody>
       ${glance.map((r) => `<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td></tr>`).join("")}
     </tbody></table></div>
     <p class="note">Recovered dollars count the balance of each declined account you mark paid. Press Simulate day to advance the reminder plan, or mark accounts paid to see the recovered total move.</p>
@@ -174,7 +174,7 @@ function render() {
         <button data-filter="declined" aria-pressed="${S.filter === "declined"}">Declined only</button>
         <button data-filter="all" aria-pressed="${S.filter === "all"}">All accounts</button>
       </div></div>
-    <div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th class="num">Weekly</th><th class="num">Balance</th><th>Last payment</th><th class="num">Declines</th><th class="num">Days since</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    <p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th class="num">Weekly</th><th class="num">Balance</th><th>Last payment</th><th class="num">Declines</th><th class="num">Days since</th><th>Status</th><th>Actions</th></tr></thead><tbody>
       ${shown.map((a) => `<tr><td>${esc(a.name)} (${a.years} yr)</td><td>${esc(a.shop)}</td><td class="num">${money(a.weekly)}</td><td class="num">${money(a.balance)}</td><td>${esc(a.last)}</td><td class="num">${a.attempts}</td><td class="num">${isDeclined(a) ? days(a) : ""}</td><td>${statusCell(a)}</td><td>${actions(a)}</td></tr>`).join("")}
     </tbody></table></div>
     <p class="note">Paid marks the account recovered and stops its follow-ups. Snooze pauses its reminders for 3 days. Flag sends it to the Needs Brandon queue.</p>
@@ -193,7 +193,7 @@ function render() {
   <section class="card">
     <h2>Needs Brandon queue</h2>
     <p class="caption">Accounts that get a personal touch: repeated declines, a large balance, a long-time customer, or still unpaid after the reminder plan.</p>
-    ${queue.length > 0 ? `<div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th class="num">Balance</th><th>Why it needs Brandon</th><th>Actions</th></tr></thead><tbody>
+    ${queue.length > 0 ? `<p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th class="num">Balance</th><th>Why it needs Brandon</th><th>Actions</th></tr></thead><tbody>
       ${queue.map((a) => `<tr><td>${esc(a.name)}</td><td>${esc(a.shop)}</td><td class="num">${money(a.balance)}</td><td>${esc(reasons(a).join(", "))}</td><td>${actions(a)}</td></tr>`).join("")}
     </tbody></table></div>` : `<p>Every open declined account is either handled by automatic reminders or snoozed right now.</p>`}
   </section>

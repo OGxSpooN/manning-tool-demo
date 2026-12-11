@@ -139,7 +139,7 @@ function render() {
       <div class="row">${seg("targetStr", S.targetStr, [["2", "2 weeks"], ["3", "3 weeks (recommended)"], ["4", "4 weeks"], ["6", "6 weeks"]])}</div>
       <div class="row">${seg("filter", S.filter, [["reorder", "Needs reorder"], ["out", "Out of stock"], ["low", "Low"], ["slow", "Slow movers"], ["all", "All items"]])}</div>
       <label class="fld">Category<select id="cat">${CATS.map((c) => `<option${c === S.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
-      ${shown.length > 0 ? `<div class="tbl"><table><thead><tr><th>SKU</th><th>Item</th><th class="num">On truck</th><th class="num">Sold / week</th><th class="num">Weeks left</th><th class="num">Lead (days)</th><th class="num">Owed</th><th>Status</th><th class="num">Suggest</th><th>Draft order</th></tr></thead><tbody>
+      ${shown.length > 0 ? `<p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>SKU</th><th>Item</th><th class="num">On truck</th><th class="num">Sold / week</th><th class="num">Weeks left</th><th class="num">Lead (days)</th><th class="num">Owed</th><th>Status</th><th class="num">Suggest</th><th>Draft order</th></tr></thead><tbody>
         ${shown.map((r) => `<tr><td>${r.sku}</td><td>${esc(r.name)}<div class="sub">${esc(r.cat)}</div></td><td class="num">${r.on}</td><td class="num">${r.wk.toFixed(2)}</td><td class="num">${r.weeksLeft.toFixed(1)}</td><td class="num">${r.lead}</td><td class="num">${r.owed > 0 ? '<span class="pill warn">' + r.owed + "</span>" : "0"}</td><td>${statusCell(r.status)}</td><td class="num">${r.suggest > 0 ? r.suggest : "0"}</td><td>${r.suggest > 0 ? `<button class="sm${S.draft[r.sku] ? " quiet" : " primary"}" data-toggle="${r.sku}">${S.draft[r.sku] ? "Remove" : "Add"}</button>` : ""}</td></tr>`).join("")}
       </tbody></table></div>` : `<p>Nothing matches this filter. Switch to All items to see the full list.</p>`}
       <button id="addShown">+ Add shown to order</button>
@@ -148,7 +148,7 @@ function render() {
     body = draftRows.length > 0 ? `<section class="card">
       <h2>Draft order</h2>
       <p class="caption">Quantities follow the current target of ${target} weeks. Sample data.</p>
-      <div class="tbl"><table><thead><tr><th>SKU</th><th>Item</th><th>Category</th><th class="num">Qty</th><th class="num">Unit cost</th><th class="num">Line cost</th><th class="num">Owed</th><th></th></tr></thead><tbody>
+      <p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>SKU</th><th>Item</th><th>Category</th><th class="num">Qty</th><th class="num">Unit cost</th><th class="num">Line cost</th><th class="num">Owed</th><th></th></tr></thead><tbody>
         ${draftRows.map((r) => `<tr><td>${r.sku}</td><td>${esc(r.name)}</td><td>${esc(r.cat)}</td><td class="num">${r.suggest}</td><td class="num">${money(r.cost)}</td><td class="num">${money(r.suggest * r.cost)}</td><td class="num">${r.owed}</td><td><button class="sm" data-toggle="${r.sku}">Remove</button></td></tr>`).join("")}
         <tr class="total"><td></td><td>Total</td><td></td><td class="num">${draftUnits}</td><td></td><td class="num">${money(draftTotal)}</td><td></td><td></td></tr>
       </tbody></table></div>
@@ -160,7 +160,7 @@ function render() {
       <h2>Export order list</h2>
       <p class="caption">Plain text you can copy into a spreadsheet or ordering screen. Sample data.</p>
       <label class="switch"><input type="checkbox" id="csvToggle"${S.showCsv ? " checked" : ""}> Show as spreadsheet file (CSV)</label>
-      ${!S.showCsv ? `<div class="tbl"><table><thead><tr><th>SKU</th><th>Item</th><th class="num">Qty</th><th class="num">Unit cost</th><th class="num">Line cost</th></tr></thead><tbody>
+      ${!S.showCsv ? `<p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>SKU</th><th>Item</th><th class="num">Qty</th><th class="num">Unit cost</th><th class="num">Line cost</th></tr></thead><tbody>
         ${draftRows.map((r) => `<tr><td>${r.sku}</td><td>${esc(r.name)}</td><td class="num">${r.suggest}</td><td class="num">${money(r.cost)}</td><td class="num">${money(r.suggest * r.cost)}</td></tr>`).join("")}
         <tr class="total"><td></td><td>Total</td><td class="num">${draftUnits}</td><td></td><td class="num">${money(draftTotal)}</td></tr>
       </tbody></table></div>` : `<pre>${esc(csv)}</pre>`}
@@ -182,7 +182,7 @@ function render() {
   ${body}
   ${slowRows.length > 0 ? `<section class="card"><details><summary>Slow movers tying up cash</summary>
     <p class="caption">Items with at least 2 on the truck and ${SLOW_WEEKS} or more weeks of stock at the current sales pace. No reorder is suggested for these.</p>
-    <div class="tbl"><table><thead><tr><th>SKU</th><th>Item</th><th class="num">On truck</th><th class="num">Sold / week</th><th class="num">Weeks left</th><th class="num">Cash tied up</th></tr></thead><tbody>
+    <p class="swipe">Swipe the table sideways to see more columns and buttons.</p><div class="tbl"><table><thead><tr><th>SKU</th><th>Item</th><th class="num">On truck</th><th class="num">Sold / week</th><th class="num">Weeks left</th><th class="num">Cash tied up</th></tr></thead><tbody>
       ${slowRows.slice().sort((a, b) => b.on * b.cost - a.on * a.cost).map((r) => `<tr><td>${r.sku}</td><td>${esc(r.name)}</td><td class="num">${r.on}</td><td class="num">${r.wk.toFixed(2)}</td><td class="num">${r.weeksLeft.toFixed(1)}</td><td class="num">${money(r.on * r.cost)}</td></tr>`).join("")}
     </tbody></table></div></details></section>` : ""}
   <section class="card">
