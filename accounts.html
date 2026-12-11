@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Account Upkeep Dashboard (Prototype)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231f4e79%22/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">Manning Tool Company prototype demos</span>
+  <nav><a href="./">All demos</a><a href="payments.html">Payments</a><a href="accounts.html" aria-current="page">Accounts</a><a href="inventory.html">Inventory</a></nav>
+</header>
+<main>
+  <span class="sample">Sample data only</span>
+  <h1>Account Upkeep Dashboard</h1>
+  <p class="summary">Prototype for Manning Tool Company: finds customer accounts that need cleanup, scores their health, and suggests what to do on the next stop.</p>
+  <div id="app"></div>
+</main>
+<footer><span>Prototype by Third Hand Consulting · Veteran-owned</span><span class="sample">Sample data only</span></footer>
+<script>
+const ACCOUNTS = [
+  { id: "A001", name: "Andre Evans", shop: "Bayside Auto Repair", phone: "(555) 018-686", email: "andre.evans@example.com", lastVisit: "2026-12-08", lastPurchase: "2026-12-06", lastPayment: "2026-12-03", balance: 248, pay: "ACH debit", cardExp: "" },
+  { id: "A002", name: "Rob Upton", shop: "Kestrel Collision", phone: "(555) 017-170", email: "rob.upton@example.com", lastVisit: "2026-11-22", lastPurchase: "2026-11-22", lastPayment: "2026-11-18", balance: 344, pay: "Mastercard", cardExp: "10/26" },
+  { id: "A003", name: "Chris Castillo", shop: "Ridge Line Tire & Lube", phone: "(555) 019-797", email: "chris.castillo@example.com", lastVisit: "2026-10-09", lastPurchase: "2026-10-09", lastPayment: "2026-10-11", balance: 297, pay: "Visa", cardExp: "08/28" },
+  { id: "A004", name: "Ethan Doyle", shop: "Hoffman's Garage", phone: "", email: "ethan.doyle@example.com", lastVisit: "2026-12-05", lastPurchase: "2026-12-02", lastPayment: "2026-12-05", balance: 138, pay: "Mastercard", cardExp: "12/27" },
+  { id: "A005", name: "Pete Sullivan", shop: "Northgate Fleet Service", phone: "(555) 016-992", email: "pete.sullivan@example.com", lastVisit: "2026-11-28", lastPurchase: "2026-11-25", lastPayment: "2026-11-27", balance: 108, pay: "ACH debit", cardExp: "" },
+  { id: "A006", name: "Chris Lambert", shop: "Quarry Road Repair", prevShop: "Hoffman's Garage", phone: "(555) 014-240", email: "chris.lambert@example.com", lastVisit: "2026-11-23", lastPurchase: "2026-11-20", lastPayment: "2026-11-15", balance: 186, pay: "Weekly cash", cardExp: "" },
+  { id: "A007", name: "Derek Griffin", shop: "Valley Transmissions", phone: "(555) 016-336", email: "derek.griffin@example.com", lastVisit: "2026-07-14", lastPurchase: "2026-07-12", lastPayment: "2026-07-21", balance: 0, pay: "Mastercard", cardExp: "11/27" },
+  { id: "A008", name: "Tony Castillo", shop: "Iron Bridge Diesel", phone: "(555) 017-951", email: "tony.castillo@example.com", lastVisit: "2026-12-10", lastPurchase: "2026-12-09", lastPayment: "2026-12-06", balance: 160, pay: "Mastercard", cardExp: "07/29" },
+  { id: "A009", name: "Victor Novak", shop: "Summit Auto Body", phone: "(555) 019-679", email: "victor.novak@example.com", lastVisit: "2026-11-29", lastPurchase: "2026-11-27", lastPayment: "2026-11-27", balance: 449, pay: "Mastercard", cardExp: "10/26" },
+  { id: "A010", name: "Luis Hale", shop: "Maple Street Service", phone: "(555) 016-507", email: "luis.hale@example.com", lastVisit: "2026-10-01", lastPurchase: "2026-10-01", lastPayment: "2026-10-04", balance: 75, pay: "ACH debit", cardExp: "" },
+  { id: "A011", name: "Jake Reyes", shop: "Copper Hill Automotive", phone: "(555) 013-168", email: "jake.reyes@example.com", lastVisit: "2026-12-09", lastPurchase: "2026-12-08", lastPayment: "2026-12-02", balance: 87, pay: "Weekly cash", cardExp: "" },
+  { id: "A012", name: "Victor Bennett", shop: "Red Oak Truck Center", phone: "", email: "victor.bennett@example.com", lastVisit: "2026-11-21", lastPurchase: "2026-11-21", lastPayment: "2026-11-12", balance: 114, pay: "Visa", cardExp: "06/29" },
+  { id: "A013", name: "Kyle Doyle", shop: "Stonebridge Garage", phone: "(555) 011-995", email: "kyle.doyle@example.com", lastVisit: "2026-12-10", lastPurchase: "2026-12-09", lastPayment: "2026-12-01", balance: 284, pay: "Weekly cash", cardExp: "" },
+  { id: "A014", name: "Steve Upton", shop: "Hilltop Muffler", phone: "(555) 019-472", email: "steve.upton@example.com", lastVisit: "2026-11-29", lastPurchase: "2026-11-26", lastPayment: "2026-11-28", balance: 76, pay: "ACH debit", cardExp: "" },
+  { id: "A015", name: "Wade Sullivan", shop: "Eastgate Honda Service", phone: "(555) 017-419", email: "wade.sullivan@example.com", lastVisit: "2026-09-14", lastPurchase: "2026-09-14", lastPayment: "2026-09-14", balance: 66, pay: "Weekly cash", cardExp: "" },
+  { id: "A016", name: "Chris Sullivan", shop: "Lakeside Auto Care", phone: "(555) 012-628", email: "chris.sullivan@example.com", lastVisit: "2026-11-25", lastPurchase: "2026-11-25", lastPayment: "2026-11-22", balance: 433, pay: "Mastercard", cardExp: "12/29" },
+  { id: "A017", name: "Alex Moreno", shop: "Blue Heron Motors", phone: "(555) 018-405", email: "alex.moreno@example.com", lastVisit: "2026-12-10", lastPurchase: "2026-12-10", lastPayment: "2026-12-06", balance: 433, pay: "Visa", cardExp: "06/26" },
+  { id: "A018", name: "Chris Hale", shop: "Forge & Frame Welding", phone: "(555) 018-897", email: "chris.hale@example.com", lastVisit: "2026-11-23", lastPurchase: "2026-11-21", lastPayment: "2026-11-13", balance: 159, pay: "Mastercard", cardExp: "04/28" },
+  { id: "A019", name: "Tony Reyes", shop: "Town Line Service Center", phone: "(555) 013-304", email: "tony.reyes@example.com", lastVisit: "2026-06-04", lastPurchase: "2026-06-02", lastPayment: "2026-06-11", balance: 0, pay: "Weekly cash", cardExp: "" },
+  { id: "A020", name: "Dan Jensen", shop: "Westbrook Auto", phone: "", email: "dan.jensen@example.com", lastVisit: "2026-11-25", lastPurchase: "2026-11-23", lastPayment: "2026-11-18", balance: 233, pay: "Visa", cardExp: "04/27" },
+  { id: "A021", name: "Nate Evans", shop: "Cedar Bend Repair", phone: "(555) 017-301", email: "nate.evans@example.com", lastVisit: "2026-12-03", lastPurchase: "2026-12-01", lastPayment: "2026-11-30", balance: 379, pay: "Visa", cardExp: "08/29" },
+  { id: "A022", name: "Kyle Jensen", shop: "Granite State Diesel", phone: "(555) 011-954", email: "kyle.jensen@example.com", lastVisit: "2026-11-29", lastPurchase: "2026-11-29", lastPayment: "2026-11-23", balance: 150, pay: "Mastercard", cardExp: "07/29" },
+  { id: "A023", name: "Ben Greene", shop: "Mill Race Garage", phone: "(555) 011-920", email: "ben.greene@example.com", lastVisit: "2026-09-07", lastPurchase: "2026-09-07", lastPayment: "2026-09-09", balance: 280, pay: "Mastercard", cardExp: "03/27" },
+  { id: "A024", name: "Hector Foster", shop: "Old Mill Tire", phone: "(555) 012-704", email: "hector.foster@example.com", lastVisit: "2026-12-10", lastPurchase: "2026-12-07", lastPayment: "2026-11-30", balance: 119, pay: "ACH debit", cardExp: "" },
+  { id: "A025", name: "Sam Sullivan", shop: "Twin Pines Auto", phone: "(555) 015-259", email: "sam.sullivan@example.com", lastVisit: "2026-11-19", lastPurchase: "2026-11-18", lastPayment: "2026-11-19", balance: 6, pay: "Mastercard", cardExp: "07/27" },
+  { id: "A026", name: "Kyle Upton", shop: "Bear Creek Fleet", phone: "(555) 010-357", email: "kyle.upton@example.com", lastVisit: "2026-12-04", lastPurchase: "2026-12-03", lastPayment: "2026-11-30", balance: 425, pay: "Visa", cardExp: "03/26" },
+  { id: "A027", name: "Jose Lombardi", shop: "Union Street Body Shop", phone: "(555) 018-529", email: "jose.lombardi@example.com", lastVisit: "2026-12-02", lastPurchase: "2026-12-01", lastPayment: "2026-12-02", balance: 239, pay: "ACH debit", cardExp: "" },
+  { id: "A028", name: "Sam Reyes", shop: "Riverbend Motors", phone: "", email: "sam.reyes@example.com", lastVisit: "2026-11-24", lastPurchase: "2026-11-23", lastPayment: "2026-11-16", balance: 411, pay: "ACH debit", cardExp: "" },
+  { id: "A029", name: "Brett Castillo", shop: "Fairview Service", phone: "(555) 012-723", email: "brett.castillo@example.com", lastVisit: "2026-11-16", lastPurchase: "2026-11-16", lastPayment: "2026-11-14", balance: 89, pay: "ACH debit", cardExp: "" },
+  { id: "A030", name: "Kyle Bennett", shop: "Quarry Road Repair", phone: "(555) 011-669", email: "kyle.bennett@example.com", lastVisit: "2026-11-21", lastPurchase: "2026-11-21", lastPayment: "2026-11-16", balance: 723, pay: "ACH debit", cardExp: "" },
+  { id: "A031", name: "Troy Griffin", shop: "Bear Creek Fleet", phone: "(555) 011-673", email: "troy.griffin@example.com", lastVisit: "2026-11-16", lastPurchase: "2026-11-16", lastPayment: "2026-11-13", balance: 137, pay: "Visa", cardExp: "02/29" },
+  { id: "A032", name: "Omar Vaughn", shop: "Eastgate Honda Service", phone: "(555) 010-878", email: "omar.vaughn@example.com", lastVisit: "2026-08-23", lastPurchase: "2026-08-23", lastPayment: "2026-08-25", balance: 249, pay: "Mastercard", cardExp: "12/28" },
+  { id: "A033", name: "Ethan Novak", shop: "Eastgate Honda Service", phone: "(555) 018-926", email: "ethan.novak@example.com", lastVisit: "2026-11-24", lastPurchase: "2026-11-21", lastPayment: "2026-11-16", balance: 153, pay: "Weekly cash", cardExp: "" },
+  { id: "A034", name: "Travis Keller", shop: "Quarry Road Repair", phone: "(555) 013-960", email: "travis.keller@example.com", lastVisit: "2026-05-15", lastPurchase: "2026-05-13", lastPayment: "2026-05-22", balance: 0, pay: "ACH debit", cardExp: "" },
+  { id: "A035", name: "Pete Sullivan", shop: "Northgate Fleet Service", phone: "(555) 016-992", email: "pete.sullivan@example.com", lastVisit: "2026-11-30", lastPurchase: "2026-11-29", lastPayment: "2026-11-24", balance: 35, pay: "Weekly cash", cardExp: "" },
+  { id: "A036", name: "Hank Lombardi", shop: "Pine Creek Motors", phone: "(555) 012-833", email: "hank.lombardi@example.com", lastVisit: "2026-12-07", lastPurchase: "2026-12-05", lastPayment: "2026-12-05", balance: 168, pay: "ACH debit", cardExp: "" },
+  { id: "A037", name: "Paul Hale", shop: "Iron Bridge Diesel", phone: "(555) 011-507", email: "paul.hale@example.com", lastVisit: "2026-11-17", lastPurchase: "2026-11-14", lastPayment: "2026-11-15", balance: 704, pay: "Mastercard", cardExp: "12/28" },
+  { id: "A038", name: "Zach Foster", shop: "Blue Heron Motors", phone: "(555) 015-531", email: "zach.foster@example.com", lastVisit: "2026-11-28", lastPurchase: "2026-11-27", lastPayment: "2026-11-23", balance: 215, pay: "Visa", cardExp: "11/26" },
+  { id: "A039", name: "Russ Zimmerman", shop: "Valley Transmissions", prevShop: "Summit Auto Body", phone: "(555) 018-569", email: "russ.zimmerman@example.com", lastVisit: "2026-11-30", lastPurchase: "2026-11-27", lastPayment: "2026-11-30", balance: 296, pay: "Weekly cash", cardExp: "" },
+  { id: "A040", name: "Carlos Castillo", shop: "Blue Heron Motors", phone: "(555) 011-907", email: "carlos.castillo@example.com", lastVisit: "2026-12-08", lastPurchase: "2026-12-07", lastPayment: "2026-12-07", balance: 61, pay: "Weekly cash", cardExp: "" },
+  { id: "A041", name: "Frank Parker", shop: "Kestrel Collision", phone: "(555) 012-376", email: "frank.parker@example.com", lastVisit: "2026-10-06", lastPurchase: "2026-10-06", lastPayment: "2026-10-08", balance: 706, pay: "ACH debit", cardExp: "" },
+  { id: "A042", name: "Shawn Yates", shop: "Northgate Fleet Service", phone: "(555) 018-684", email: "shawn.yates@example.com", lastVisit: "2026-11-23", lastPurchase: "2026-11-20", lastPayment: "2026-11-18", balance: 62, pay: "Visa", cardExp: "12/27" },
+  { id: "A043", name: "Kyle Doyle", shop: "Maple Street Service", prevShop: "Stonebridge Garage", phone: "(555) 011-995", email: "kyle.doyle@example.com", lastVisit: "2026-12-08", lastPurchase: "2026-12-08", lastPayment: "2026-12-04", balance: 0, pay: "Mastercard", cardExp: "02/28" },
+  { id: "A044", name: "Garrett Castillo", shop: "Riverbend Motors", phone: "(555) 017-111", email: "garrett.castillo@example.com", lastVisit: "2026-12-07", lastPurchase: "2026-12-05", lastPayment: "2026-11-29", balance: 292, pay: "Mastercard", cardExp: "01/29" },
+  { id: "A045", name: "Ray Quinn", shop: "Mill Race Garage", phone: "", email: "ray.quinn@example.com", lastVisit: "2026-12-03", lastPurchase: "2026-12-01", lastPayment: "2026-12-03", balance: 92, pay: "Weekly cash", cardExp: "" },
+  { id: "A046", name: "Nate Foster", shop: "Cedar Bend Repair", phone: "(555) 018-877", email: "nate.foster@example.com", lastVisit: "2026-12-01", lastPurchase: "2026-11-30", lastPayment: "2026-11-27", balance: 372, pay: "Mastercard", cardExp: "05/28" },
+  { id: "A047", name: "Doug Keller", shop: "Bear Creek Fleet", phone: "(555) 014-137", email: "doug.keller@example.com", lastVisit: "2026-06-19", lastPurchase: "2026-06-17", lastPayment: "2026-06-26", balance: 0, pay: "Mastercard", cardExp: "09/28" },
+  { id: "A048", name: "Kevin Lambert", shop: "Iron Bridge Diesel", phone: "(555) 011-774", email: "kevin.lambert@example.com", lastVisit: "2026-07-24", lastPurchase: "2026-07-24", lastPayment: "2026-07-28", balance: 374, pay: "ACH debit", cardExp: "" },
+  { id: "A049", name: "Nate Evans", shop: "Cedar Bend Repair", phone: "(555) 017-301", email: "nate.evans@example.com", lastVisit: "2026-12-01", lastPurchase: "2026-11-29", lastPayment: "2026-11-28", balance: 0, pay: "ACH debit", cardExp: "" },
+  { id: "A050", name: "Tony Vaughn", shop: "Red Oak Truck Center", phone: "(555) 012-114", email: "tony.vaughn@example.com", lastVisit: "2026-12-09", lastPurchase: "2026-12-09", lastPayment: "2026-11-29", balance: 187, pay: "Mastercard", cardExp: "01/27" },
+];
+
+const TODAY = "2026-12-11";
+const ISSUE_LABEL = { expired: "Expired card", stale: "No visit in 60+ days", moved: "Changed shops", dup: "Duplicate", dormant: "Dormant, zero balance", nophone: "Missing phone" };
+const ISSUE_WEIGHT = { expired: 30, stale: 25, moved: 20, dup: 20, dormant: 15, nophone: 10 };
+const ISSUE_ORDER = ["expired", "stale", "moved", "dup", "dormant", "nophone"];
+const daysSince = (d) => Math.round((Date.parse(TODAY) - Date.parse(d)) / 86400000);
+function cardExpired(exp) { if (!exp) return false; const [m, y] = exp.split("/").map((s) => parseInt(s, 10)); return 2000 + y < 2026 || (2000 + y === 2026 && m < 12); }
+const NAME_COUNTS = ACCOUNTS.reduce((acc, a) => { acc[a.name] = (acc[a.name] || 0) + 1; return acc; }, {});
+function issuesOf(a) {
+  const out = [], dv = daysSince(a.lastVisit);
+  if (a.balance === 0 && dv >= 120) out.push("dormant"); else if (dv >= 60) out.push("stale");
+  if (cardExpired(a.cardExp)) out.push("expired");
+  if (a.prevShop) out.push("moved");
+  if ((NAME_COUNTS[a.name] || 0) > 1) out.push("dup");
+  if (!a.phone) out.push("nophone");
+  return out;
+}
+const scoreOf = (issues) => Math.max(0, 100 - issues.reduce((s, i) => s + ISSUE_WEIGHT[i], 0));
+function actionOf(a, issues) {
+  if (issues.length === 0) return "None needed";
+  const parts = [];
+  if (issues.includes("dup")) { const other = ACCOUNTS.find((o) => o.name === a.name && o.id !== a.id); parts.push(other ? "Merge duplicate with " + other.id : "Merge duplicate"); }
+  if (issues.includes("moved")) parts.push("Confirm new shop (was " + a.prevShop + ")");
+  if (issues.includes("expired")) parts.push("Ask for updated card on next stop (expired " + a.cardExp + ")");
+  if (issues.includes("stale")) parts.push(a.balance > 0 ? "Check in on next stop, " + money(a.balance) + " open" : "Check in on next stop");
+  if (issues.includes("dormant")) parts.push("Archive dormant");
+  if (issues.includes("nophone")) parts.push("Ask for phone number on next stop");
+  return parts.join("; ");
+}
+const money = (n) => "$" + n.toLocaleString("en-US");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function shortDate(d) { const [, m, day] = d.split("-").map((s) => parseInt(s, 10)); return MONTHS[m - 1] + " " + day; }
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const S = { fixed: [], stops: [], filter: "attention" };
+const toggle = (list, id) => list.includes(id) ? list.filter((x) => x !== id) : list.concat([id]);
+
+function render() {
+  const enriched = ACCOUNTS.map((a) => { const issues = issuesOf(a); return { a, issues, score: scoreOf(issues), isFixed: S.fixed.includes(a.id), onStops: S.stops.includes(a.id) }; });
+  const openIssues = enriched.filter((e) => e.issues.length > 0 && !e.isFixed);
+  const staleMoney = openIssues.filter((e) => e.issues.includes("stale") || e.issues.includes("dormant")).reduce((s, e) => s + e.a.balance, 0);
+  const countFor = (i) => openIssues.filter((e) => e.issues.includes(i)).length;
+  const shown = enriched.filter((e) => {
+    if (S.filter === "all") return true;
+    if (S.filter === "fixed") return e.isFixed;
+    if (S.filter === "stops") return e.onStops;
+    if (S.filter === "attention") return e.issues.length > 0 && !e.isFixed;
+    return e.issues.includes(S.filter) && !e.isFixed;
+  }).sort((x, y) => x.score - y.score || y.a.balance - x.a.balance);
+  const filterOptions = [["attention", "Needs attention (" + openIssues.length + ")"]]
+    .concat(ISSUE_ORDER.map((i) => [i, ISSUE_LABEL[i] + " (" + countFor(i) + ")"]))
+    .concat([["stops", "Tomorrow's stop list (" + S.stops.length + ")"], ["fixed", "Marked fixed (" + S.fixed.length + ")"], ["all", "All accounts (" + ACCOUNTS.length + ")"]]);
+  const stopList = enriched.filter((e) => e.onStops);
+  const shops = new Set(ACCOUNTS.map((a) => a.shop)).size;
+  const maxCount = Math.max(1, ...ISSUE_ORDER.map(countFor));
+
+  const statusOf = (e) => e.isFixed ? '<span class="pill ok">Fixed</span>' : e.issues.length === 0 ? '<span class="pill ok">Healthy</span>' : e.score < 70 ? '<span class="pill bad">' + e.score + '</span>' : '<span class="pill warn">' + e.score + '</span>';
+  const actionsOf = (e) => '<div class="row">' + (e.issues.length > 0 ? '<button class="sm' + (e.isFixed ? " quiet" : " primary") + '" data-fix="' + e.a.id + '">' + (e.isFixed ? "Undo fixed" : "Mark fixed") + '</button>' : "") +
+    '<button class="sm quiet" data-stop="' + e.a.id + '">' + (e.onStops ? "Remove from stops" : "+ Add to tomorrow") + '</button></div>';
+
+  document.getElementById("app").innerHTML = `
+  <div class="callout"><strong>Sample data only.</strong>${ACCOUNTS.length} fictional customer accounts across ${shops} fictional shops, as of Dec 11, 2026. Names, shops, phone numbers (555) and emails (example.com) are made up and do not come from IBN.</div>
+
+  <section class="card">
+    <h2>Summary</h2>
+    <p>${openIssues.length === 0 ? "Every flagged account has been marked fixed." : openIssues.length + " accounts need attention, and " + money(staleMoney) + " in balances sits on stale or dormant accounts."}</p>
+    <div class="metrics">
+      <div class="metric"><div class="v">${openIssues.length}</div><div class="l">Accounts needing attention</div><div class="d">${ACCOUNTS.length} accounts total</div></div>
+      <div class="metric"><div class="v">${money(staleMoney)}</div><div class="l">Money on stale accounts</div><div class="d">Balances on accounts with no visit in 60+ days</div></div>
+      <div class="metric"><div class="v">${S.stops.length}</div><div class="l">On tomorrow's stop list</div></div>
+      <div class="metric"><div class="v">${S.fixed.length}</div><div class="l">Marked fixed this session</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Open issues by type</h2>
+    <p class="caption">Counts drop as you mark accounts fixed.</p>
+    <div class="bars">${ISSUE_ORDER.map((i) => `<div class="bar"><span>${ISSUE_LABEL[i]}</span><div class="track"><div class="fill" style="width:${(countFor(i) / maxCount) * 100}%"></div></div><span>${countFor(i)}</span></div>`).join("")}</div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><div><h2>Accounts</h2>
+      <p class="caption">Health starts at 100. Expired card takes 30, no visit 60+ days 25, changed shops 20, duplicate 20, dormant 15, missing phone 10. Sorted lowest health first.</p></div>
+      <label class="fld">Show<select id="filter">${filterOptions.map((o) => `<option value="${o[0]}"${o[0] === S.filter ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>
+    </div>
+    ${shown.length > 0 ? `<div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th>Last visit</th><th>Last purchase</th><th>Last payment</th><th class="num">Balance</th><th>Payment on file</th><th>Health</th><th>Issues</th><th>Suggested action</th><th>Actions</th></tr></thead><tbody>
+      ${shown.map((e) => { const a = e.a; return `<tr><td>${esc(a.name)}<div class="sub">${esc(a.phone || "No phone")} · ${esc(a.email)}</div></td><td>${esc(a.shop)}</td><td>${shortDate(a.lastVisit)}<div class="sub">${daysSince(a.lastVisit)} days ago</div></td><td>${shortDate(a.lastPurchase)}</td><td>${shortDate(a.lastPayment)}</td><td class="num">${money(a.balance)}</td><td>${esc(a.cardExp ? a.pay + " exp " + a.cardExp : a.pay)}</td><td>${statusOf(e)}</td><td>${esc(e.issues.length ? e.issues.map((i) => ISSUE_LABEL[i]).join(", ") : "None")}</td><td>${esc(e.isFixed ? "Done" : actionOf(a, e.issues))}</td><td>${actionsOf(e)}</td></tr>`; }).join("")}
+    </tbody></table></div>` : `<p>Nothing in this view right now. Pick another filter to see more accounts.</p>`}
+    <button class="quiet" id="resetClicks">Reset clicks</button>
+  </section>
+
+  ${stopList.length > 0 ? `<section class="card">
+    <h2>Tomorrow's stop list</h2>
+    <p class="caption">Accounts you added to handle on tomorrow's route.</p>
+    <div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th>What to do</th><th class="num">Balance</th></tr></thead><tbody>
+      ${stopList.map((e) => `<tr><td>${esc(e.a.name)}</td><td>${esc(e.a.shop)}</td><td>${esc(e.isFixed ? "Done" : actionOf(e.a, e.issues))}</td><td class="num">${money(e.a.balance)}</td></tr>`).join("")}
+    </tbody></table></div>
+  </section>` : ""}
+
+  <section class="card">
+    <h2>What a real version would need</h2>
+    <p>An IBN data export or access, a weekly sync, Brandon's own rules for what counts as stale, and possibly route integration so the stop list lands on the truck's daily route.</p>
+    <p class="note">Clicks on this prototype are not saved and reset when the page reloads.</p>
+  </section>`;
+
+  document.getElementById("filter").onchange = (e) => { S.filter = e.target.value; render(); };
+  document.getElementById("resetClicks").onclick = () => { S.fixed = []; S.stops = []; render(); };
+  document.querySelectorAll("[data-fix]").forEach((b) => { b.onclick = () => { S.fixed = toggle(S.fixed, b.dataset.fix); render(); }; });
+  document.querySelectorAll("[data-stop]").forEach((b) => { b.onclick = () => { S.stops = toggle(S.stops, b.dataset.stop); render(); }; });
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Declined Payment Follow-up: Manning Tool Company</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231f4e79%22/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">Manning Tool Company prototype demos</span>
+  <nav><a href="./">All demos</a><a href="payments.html" aria-current="page">Payments</a><a href="accounts.html">Accounts</a><a href="inventory.html">Inventory</a></nav>
+</header>
+<main>
+  <span class="sample">Sample data only</span>
+  <h1>Declined Payment Follow-up: Manning Tool Company</h1>
+  <p class="summary">A rough, clickable prototype that spots declined weekly card payments, sends friendly escalating reminders, and hands only the accounts that need a personal touch to Brandon.</p>
+  <div id="app"></div>
+</main>
+<footer><span>Prototype by Third Hand Consulting · Veteran-owned</span><span class="sample">Sample data only</span></footer>
+<script>
+const SAMPLE = [
+  { id: 1, name: "Mike R.", shop: "Ridgeline Auto", day: "Fri", weekly: 50, balance: 50, last: "12 days ago", attempts: 3, declinedDays: 5, years: 2 },
+  { id: 2, name: "Dave T.", shop: "Bear Creek Garage", day: "Mon", weekly: 30, balance: 0, last: "Fri this week", attempts: 0, declinedDays: null, years: 3 },
+  { id: 3, name: "Tony T.", shop: "Summit Tire & Auto", day: "Fri", weekly: 30, balance: 0, last: "Tue this week", attempts: 0, declinedDays: null, years: 2 },
+  { id: 4, name: "Luis M.", shop: "Oak Street Collision", day: "Fri", weekly: 60, balance: 0, last: "Tue this week", attempts: 0, declinedDays: null, years: 10 },
+  { id: 5, name: "Chris B.", shop: "Valley Fleet Service", day: "Fri", weekly: 25, balance: 50, last: "12 days ago", attempts: 1, declinedDays: 5, years: 1 },
+  { id: 6, name: "Jorge H.", shop: "M&D Repair", day: "Fri", weekly: 35, balance: 0, last: "Fri this week", attempts: 0, declinedDays: null, years: 2 },
+  { id: 7, name: "Kevin K.", shop: "Precision Auto Care", day: "Fri", weekly: 45, balance: 45, last: "16 days ago", attempts: 1, declinedDays: 9, years: 9 },
+  { id: 8, name: "Sam P.", shop: "Harbor Motors", day: "Fri", weekly: 40, balance: 0, last: "Fri this week", attempts: 0, declinedDays: null, years: 1 },
+  { id: 9, name: "Nick L.", shop: "Ironworks Diesel", day: "Fri", weekly: 40, balance: 80, last: "Wed this week", attempts: 0, declinedDays: null, years: 7 },
+  { id: 10, name: "Pete C.", shop: "Blue Ridge Body Shop", day: "Tue", weekly: 75, balance: 0, last: "Tue this week", attempts: 0, declinedDays: null, years: 12 },
+  { id: 11, name: "Ray D.", shop: "Crossroads Automotive", day: "Thu", weekly: 30, balance: 90, last: "14 days ago", attempts: 2, declinedDays: 7, years: 12 },
+  { id: 12, name: "Andre G.", shop: "Westgate Service Center", day: "Tue", weekly: 45, balance: 225, last: "7 days ago", attempts: 1, declinedDays: 0, years: 6 },
+  { id: 13, name: "Carlos W.", shop: "Maple Lane Garage", day: "Mon", weekly: 50, balance: 100, last: "Thu this week", attempts: 0, declinedDays: null, years: 1 },
+  { id: 14, name: "Brian F.", shop: "Pioneer Transmission", day: "Fri", weekly: 80, balance: 480, last: "11 days ago", attempts: 1, declinedDays: 4, years: 5 },
+  { id: 15, name: "Matt N.", shop: "Riverside Auto Works", day: "Wed", weekly: 75, balance: 600, last: "13 days ago", attempts: 1, declinedDays: 6, years: 2 },
+  { id: 16, name: "Eddie A.", shop: "Hilltop Motors", day: "Wed", weekly: 75, balance: 450, last: "7 days ago", attempts: 1, declinedDays: 0, years: 12 },
+  { id: 17, name: "Hector S.", shop: "Keystone Truck Repair", day: "Thu", weekly: 75, balance: 150, last: "Wed this week", attempts: 0, declinedDays: null, years: 1 },
+  { id: 18, name: "Joe E.", shop: "Lakeside Lube & Tire", day: "Tue", weekly: 50, balance: 0, last: "Thu this week", attempts: 0, declinedDays: null, years: 1 },
+  { id: 19, name: "Danny O.", shop: "Forge Auto", day: "Thu", weekly: 45, balance: 0, last: "Thu this week", attempts: 0, declinedDays: null, years: 6 },
+  { id: 20, name: "Vince J.", shop: "Patriot Fleet", day: "Tue", weekly: 30, balance: 60, last: "Fri this week", attempts: 0, declinedDays: null, years: 4 },
+  { id: 21, name: "Oscar Q.", shop: "Cedar Run Garage", day: "Thu", weekly: 60, balance: 240, last: "10 days ago", attempts: 3, declinedDays: 3, years: 5 },
+  { id: 22, name: "Frank V.", shop: "Northside Collision", day: "Tue", weekly: 40, balance: 0, last: "Tue this week", attempts: 0, declinedDays: null, years: 3 },
+  { id: 23, name: "Steve X.", shop: "Union Street Auto", day: "Mon", weekly: 25, balance: 0, last: "Wed this week", attempts: 0, declinedDays: null, years: 4 },
+  { id: 24, name: "Rick Y.", shop: "Sunset Motors", day: "Wed", weekly: 35, balance: 35, last: "Fri this week", attempts: 0, declinedDays: null, years: 9 },
+  { id: 25, name: "Alex Z.", shop: "Eagle Ridge Repair", day: "Mon", weekly: 35, balance: 210, last: "14 days ago", attempts: 2, declinedDays: 7, years: 10 },
+  { id: 26, name: "Ben U.", shop: "Red Barn Garage", day: "Thu", weekly: 75, balance: 300, last: "16 days ago", attempts: 2, declinedDays: 9, years: 6 },
+  { id: 27, name: "Marcus I.", shop: "Granite Auto", day: "Mon", weekly: 60, balance: 120, last: "Mon this week", attempts: 0, declinedDays: null, years: 3 },
+  { id: 28, name: "Tyler A.", shop: "Fox Hollow Service", day: "Mon", weekly: 40, balance: 0, last: "Wed this week", attempts: 0, declinedDays: null, years: 9 },
+  { id: 29, name: "Walt B.", shop: "Birchwood Automotive", day: "Wed", weekly: 30, balance: 0, last: "Fri this week", attempts: 0, declinedDays: null, years: 2 },
+  { id: 30, name: "Greg C.", shop: "Old Mill Motors", day: "Tue", weekly: 25, balance: 0, last: "Fri this week", attempts: 0, declinedDays: null, years: 6 },
+  { id: 31, name: "Leo D.", shop: "Junction Repair", day: "Mon", weekly: 45, balance: 180, last: "15 days ago", attempts: 1, declinedDays: 8, years: 2 },
+  { id: 32, name: "Omar E.", shop: "Stonegate Auto", day: "Mon", weekly: 75, balance: 300, last: "13 days ago", attempts: 2, declinedDays: 6, years: 4 },
+  { id: 33, name: "Phil F.", shop: "Fairview Garage", day: "Tue", weekly: 35, balance: 35, last: "Wed this week", attempts: 0, declinedDays: null, years: 7 },
+  { id: 34, name: "Rudy G.", shop: "Summit Fleet", day: "Fri", weekly: 80, balance: 80, last: "Tue this week", attempts: 0, declinedDays: null, years: 12 },
+];
+
+const DEFAULT_TPLS = {
+  t1: "Hey {first}, it's Brandon from the tool truck. Looks like this week's payment of {weekly} didn't go through on your card. No worries, happens to all of us. You can update the card or pay me when I stop by {shop}. Thanks!",
+  t2: "Hi {first}, Brandon again. Just a heads up, the weekly payment still shows declined and your balance is {balance}. Want me to run a different card, or catch it up on my next stop? Just text me back.",
+  t3: "Hey {first}, it's Brandon. I'll swing by {shop} on my {day} stop so we can sort out the {balance} balance together. If another time works better, let me know.",
+};
+const LARGE = 300, LONGTIME = 8;
+const money = (n) => "$" + n.toLocaleString("en-US");
+const stageOf = (d) => d < 2 ? 1 : d < 5 ? 2 : d < 7 ? 3 : 4;
+const STAGE_LABEL = ["", "Step 1: friendly text", "Step 2: reminder", "Step 3: stop-by note", "Step 4: flagged for Brandon"];
+const fill = (t, a) => t.split("{first}").join(a.name.split(" ")[0]).split("{weekly}").join(money(a.weekly)).split("{balance}").join(money(a.balance)).split("{shop}").join(a.shop).split("{day}").join(a.day);
+const initSt = () => { const o = {}; SAMPLE.forEach((a) => { o[a.id] = { paid: false, paidAmt: 0, snoozedUntil: null, flagged: false }; }); return o; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const S = {
+  simDay: 0, st: initSt(),
+  log: ["Prototype loaded with sample data. Press Simulate day to move the follow-up plan forward one day."],
+  tpls: Object.assign({}, DEFAULT_TPLS), editKey: "t1", draft: DEFAULT_TPLS.t1, previewId: "12", filter: "declined",
+};
+
+const days = (a) => a.declinedDays === null ? 0 : a.declinedDays + S.simDay;
+const isDeclined = (a) => a.declinedDays !== null;
+const isOpen = (a) => isDeclined(a) && !S.st[a.id].paid;
+const isSnoozed = (a) => S.st[a.id].snoozedUntil !== null && S.st[a.id].snoozedUntil > S.simDay;
+function reasons(a) {
+  const r = [];
+  if (a.attempts >= 2) r.push(a.attempts + " declined attempts");
+  if (a.balance >= LARGE) r.push("large balance " + money(a.balance));
+  if (a.years >= LONGTIME) r.push("customer " + a.years + " years");
+  if (stageOf(days(a)) === 4) r.push(days(a) + " days since decline");
+  if (S.st[a.id].flagged) r.push("flagged by Brandon");
+  return r;
+}
+const pushLog = (lines) => { S.log = lines.concat(S.log).slice(0, 14); };
+
+function simulate() {
+  const next = S.simDay + 1, lines = [];
+  SAMPLE.filter(isOpen).forEach((a) => {
+    if (S.st[a.id].snoozedUntil !== null && S.st[a.id].snoozedUntil > next) return;
+    const before = stageOf(a.declinedDays + S.simDay), after = stageOf(a.declinedDays + next);
+    if (after > before) {
+      if (after === 4) lines.push("Day " + next + ": " + a.name + " (" + a.shop + ") moved to the Needs Brandon queue.");
+      else lines.push("Day " + next + ": " + STAGE_LABEL[after] + " queued for " + a.name + " (" + a.shop + ").");
+    }
+  });
+  if (lines.length === 0) lines.push("Day " + next + ": no new steps due.");
+  S.simDay = next; pushLog(lines); render();
+}
+function markPaid(a) { S.st[a.id] = Object.assign({}, S.st[a.id], { paid: true, paidAmt: a.balance, snoozedUntil: null }); pushLog(["Day " + S.simDay + ": " + a.name + " (" + a.shop + ") marked paid, " + money(a.balance) + " recovered. Follow-ups stopped."]); render(); }
+function snooze(a) { S.st[a.id] = Object.assign({}, S.st[a.id], { snoozedUntil: S.simDay + 3 }); pushLog(["Day " + S.simDay + ": " + a.name + " (" + a.shop + ") snoozed for 3 days."]); render(); }
+function unsnooze(a) { S.st[a.id] = Object.assign({}, S.st[a.id], { snoozedUntil: null }); pushLog(["Day " + S.simDay + ": " + a.name + " (" + a.shop + ") taken off snooze."]); render(); }
+function flag(a) { S.st[a.id] = Object.assign({}, S.st[a.id], { flagged: true }); pushLog(["Day " + S.simDay + ": " + a.name + " (" + a.shop + ") added to the Needs Brandon queue."]); render(); }
+function reset() { S.simDay = 0; S.st = initSt(); S.tpls = Object.assign({}, DEFAULT_TPLS); S.editKey = "t1"; S.draft = DEFAULT_TPLS.t1; S.log = ["Reset to the starting sample data."]; render(); }
+function saveTpl() { S.tpls[S.editKey] = S.draft; pushLog([(S.editKey === "t1" ? "Step 1" : S.editKey === "t2" ? "Step 2" : "Step 3") + " template updated."]); render(); }
+
+function statusCell(a) {
+  if (!isDeclined(a)) return '<span class="pill ok">Paid on time</span>';
+  if (S.st[a.id].paid) return '<span class="pill ok">Recovered</span>';
+  if (isSnoozed(a)) return '<span class="pill neutral">Snoozed</span>';
+  if (reasons(a).length > 0) return '<span class="pill warn">Needs Brandon</span>';
+  return '<span class="pill info">' + esc(STAGE_LABEL[stageOf(days(a))]) + '</span>';
+}
+function actions(a) {
+  if (!isOpen(a)) return "";
+  let h = '<div class="row"><button class="sm" data-act="paid" data-id="' + a.id + '">Paid</button>';
+  h += isSnoozed(a) ? '<button class="sm" data-act="wake" data-id="' + a.id + '">Wake</button>' : '<button class="sm" data-act="snooze" data-id="' + a.id + '">Snooze</button>';
+  if (!S.st[a.id].flagged && reasons(a).length === 0) h += '<button class="sm" data-act="flag" data-id="' + a.id + '">Flag</button>';
+  return h + "</div>";
+}
+const byId = (id) => SAMPLE.find((a) => a.id === Number(id));
+
+function render() {
+  const declined = SAMPLE.filter(isDeclined);
+  const open = SAMPLE.filter(isOpen);
+  const queue = open.filter((a) => !isSnoozed(a) && reasons(a).length > 0);
+  const recovered = SAMPLE.reduce((s, a) => s + S.st[a.id].paidAmt, 0);
+  const recoveredCount = SAMPLE.filter((a) => S.st[a.id].paid).length;
+  const outstanding = open.reduce((s, a) => s + a.balance, 0);
+  const snoozedCount = open.filter(isSnoozed).length;
+  const autoCount = open.filter((a) => !isSnoozed(a) && reasons(a).length === 0).length;
+  const declinedStart = declined.reduce((s, a) => s + a.balance, 0);
+  const shown = (S.filter === "all" ? SAMPLE : declined).slice().sort((a, b) => (isDeclined(b) ? 1 : 0) - (isDeclined(a) ? 1 : 0));
+  const previewAcct = SAMPLE.find((a) => String(a.id) === S.previewId) || declined[0];
+
+  const glance = [
+    ["Sample accounts on the route", String(SAMPLE.length)],
+    ["Declined payments detected", String(declined.length)],
+    ["Balance on declined accounts at start", money(declinedStart)],
+    ["Still open declined accounts", open.length + " (" + money(outstanding) + ")"],
+    ["Handled by automatic reminders", String(autoCount)],
+    ["In the Needs Brandon queue", String(queue.length)],
+    ["Snoozed", String(snoozedCount)],
+    ['<span' + (recovered > 0 ? ' style="color:var(--ok)"' : "") + '>Recovered this week</span>', money(recovered) + " from " + recoveredCount + " account" + (recoveredCount === 1 ? "" : "s")],
+  ];
+
+  document.getElementById("app").innerHTML = `
+  <section class="card">
+    <h2>Sample data</h2>
+    <div class="callout"><strong>Sample data only.</strong>Every customer, shop, balance and decline below is made up for this prototype. Nothing here comes from Cornwell's IBN system, and no real texts are sent.</div>
+    <p>Today on the route, IBN handles billing but does not tell a customer when their card is declined, so Brandon makes those calls himself. This prototype takes that chasing off his plate: it catches each decline, works through a polite reminder plan, and only puts an account in front of him when it really needs him.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>This week at a glance (simulated day ${S.simDay})</h2>
+      <div class="row"><button class="primary" id="simulate">Simulate day</button><button id="reset">Reset</button></div></div>
+    <div class="tbl"><table><thead><tr><th>Measure</th><th class="num">Value</th></tr></thead><tbody>
+      ${glance.map((r) => `<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="note">Recovered dollars count the balance of each declined account you mark paid. Press Simulate day to advance the reminder plan, or mark accounts paid to see the recovered total move.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>Declined payments</h2>
+      <div class="seg" role="group" aria-label="Account filter">
+        <button data-filter="declined" aria-pressed="${S.filter === "declined"}">Declined only</button>
+        <button data-filter="all" aria-pressed="${S.filter === "all"}">All accounts</button>
+      </div></div>
+    <div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th class="num">Weekly</th><th class="num">Balance</th><th>Last payment</th><th class="num">Declines</th><th class="num">Days since</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      ${shown.map((a) => `<tr><td>${esc(a.name)} (${a.years} yr)</td><td>${esc(a.shop)}</td><td class="num">${money(a.weekly)}</td><td class="num">${money(a.balance)}</td><td>${esc(a.last)}</td><td class="num">${a.attempts}</td><td class="num">${isDeclined(a) ? days(a) : ""}</td><td>${statusCell(a)}</td><td>${actions(a)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="note">Paid marks the account recovered and stops its follow-ups. Snooze pauses its reminders for 3 days. Flag sends it to the Needs Brandon queue.</p>
+  </section>
+
+  <section class="card">
+    <h2>Reminder plan</h2>
+    <ol class="steps">
+      <li><div class="t">Day 0: friendly text right away</div>Sent as soon as a decline shows up, so the customer hears it from a text instead of finding out from Brandon on the truck.</li>
+      <li><div class="t">Day 2: reminder</div>A second friendly nudge with the current balance.</li>
+      <li><div class="t">Day 5: stop-by note</div>Lets the customer know Brandon will sort it out in person on his next stop.</li>
+      <li><div class="t">Day 7: flag for Brandon</div>If it is still unpaid, automatic messages stop and the account goes to the Needs Brandon queue.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Needs Brandon queue</h2>
+    <p class="caption">Accounts that get a personal touch: repeated declines, a large balance, a long-time customer, or still unpaid after the reminder plan.</p>
+    ${queue.length > 0 ? `<div class="tbl"><table><thead><tr><th>Customer</th><th>Shop</th><th class="num">Balance</th><th>Why it needs Brandon</th><th>Actions</th></tr></thead><tbody>
+      ${queue.map((a) => `<tr><td>${esc(a.name)}</td><td>${esc(a.shop)}</td><td class="num">${money(a.balance)}</td><td>${esc(reasons(a).join(", "))}</td><td>${actions(a)}</td></tr>`).join("")}
+    </tbody></table></div>` : `<p>Every open declined account is either handled by automatic reminders or snoozed right now.</p>`}
+  </section>
+
+  <section class="card">
+    <h2>Message templates</h2>
+    <label class="fld">Preview with customer
+      <select id="preview">${declined.map((a) => `<option value="${a.id}"${String(a.id) === S.previewId ? " selected" : ""}>${esc(a.name)}, ${esc(a.shop)}</option>`).join("")}</select>
+    </label>
+    ${[["Day 0", "Step 1: friendly text", S.tpls.t1], ["Day 2", "Step 2: reminder", S.tpls.t2], ["Day 5", "Step 3: stop-by note", S.tpls.t3]].map((m) =>
+      `<div class="msg"><div class="h">${m[0]} · ${m[1]}</div>${esc(fill(m[2], previewAcct))}</div>`).join("")}
+    <label class="fld">Edit template
+      <select id="editKey">${[["t1", "Step 1: friendly text"], ["t2", "Step 2: reminder"], ["t3", "Step 3: stop-by note"]].map((o) => `<option value="${o[0]}"${o[0] === S.editKey ? " selected" : ""}>${o[1]}</option>`).join("")}</select>
+    </label>
+    <textarea id="draft" aria-label="Template text">${esc(S.draft)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" id="saveTpl">Save</button><button id="revertTpl">Revert</button></div>
+    <p class="note">Placeholders you can use: {first}, {weekly}, {balance}, {shop}, {day}. Saving updates the preview above.</p>
+  </section>
+
+  <section class="card">
+    <details open><summary>Activity log</summary>
+      <ul>${S.log.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>What a real version would need</h2>
+    <ul>
+      <li><strong>IBN data export or access.</strong> Customer accounts, balances and weekly amounts from Cornwell's dealer software.</li>
+      <li><strong>Payment processor webhook for declines.</strong> A signal the moment a card is declined, so the first text goes out right away.</li>
+      <li><strong>An SMS provider with TCPA consent.</strong> Bob's Ridge Messaging is a candidate. Customers would need to agree to receive texts, with an easy opt-out.</li>
+      <li><strong>Brandon's approval of templates.</strong> Every message goes out in his voice, so he signs off on the wording and timing before launch.</li>
+    </ul>
+  </section>`;
+  bind();
+}
+
+function bind() {
+  const $ = (id) => document.getElementById(id);
+  $("simulate").onclick = simulate;
+  $("reset").onclick = reset;
+  document.querySelectorAll("[data-filter]").forEach((b) => { b.onclick = () => { S.filter = b.dataset.filter; render(); }; });
+  document.querySelectorAll("[data-act]").forEach((b) => {
+    b.onclick = () => { const a = byId(b.dataset.id); ({ paid: markPaid, snooze: snooze, wake: unsnooze, flag: flag })[b.dataset.act](a); };
+  });
+  $("preview").onchange = (e) => { S.previewId = e.target.value; render(); };
+  $("editKey").onchange = (e) => { S.editKey = e.target.value; S.draft = S.tpls[S.editKey]; render(); };
+  $("draft").oninput = (e) => { S.draft = e.target.value; };
+  $("saveTpl").onclick = saveTpl;
+  $("revertTpl").onclick = () => { S.draft = S.tpls[S.editKey]; render(); };
+}
+render();
+</script>
+</body>
+</html>
