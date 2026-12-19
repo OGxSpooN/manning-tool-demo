@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B2129">
+<title>Manning Tool Company - Truck Route Voice-to-Invoice MVP (DEMO)</title>
+<style>
+  :root { --bg:#141920; --card:#1B2129; --card2:#232B35; --line:#36404C; --ink:#F2F4F7; --sub:#A7B0BB; --red:#C8102E; --amber:#E8A317; --green:#3FB36B; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .demo { background: var(--amber); color: #1B1F24; font-weight: 700; font-size: 14px; text-align: center; border-radius: 10px; padding: 10px 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .bar { width: 8px; height: 32px; background: var(--red); border-radius: 3px; }
+  .brand h1 { font-size: 19px; margin: 0; }
+  .brand div small { color: var(--sub); font-size: 13px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button { flex: 1 1 70px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-weight: 700; font-size: 14px; }
+  .tabs button.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .tabs button:disabled { color: #5C6672; }
+  h2 { font-size: 21px; margin: 4px 0; }
+  .lbl { font-size: 12px; color: var(--sub); text-transform: uppercase; letter-spacing: .6px; font-weight: 700; margin-top: 4px; }
+  button.big { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: 100%; min-height: 52px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); color: var(--ink); font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; font-family: inherit; }
+  button.big small { font-size: 13px; font-weight: 400; opacity: .85; margin-top: 2px; }
+  button.big.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  button.big.amber { background: var(--amber); border-color: var(--amber); color: #1B1F24; }
+  button.big:disabled { opacity: .45; }
+  button.big.rec { background: #7A0A1C; border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,16,46,.35); }
+  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
+  .panel.accent { border-color: var(--red); }
+  .panel.good { border-color: var(--green); }
+  .panel.warn { border-color: var(--amber); }
+  .panel.bad { border-color: var(--red); }
+  .kv { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; }
+  .kv span:first-child { color: var(--sub); }
+  .kv span:last-child { font-weight: 600; text-align: right; }
+  input { width: 100%; min-height: 48px; font-size: 17px; padding: 10px 12px; border-radius: 10px; border: 1px solid #4A5562; background: #0F1318; color: var(--ink); font-family: inherit; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 140px; }
+  .muted { color: var(--sub); font-size: 14px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .diag { font-size: 13px; color: var(--sub); white-space: pre-wrap; }
+  .paper { background: #fff; color: #111; border-radius: 8px; padding: 18px; width: 100%; max-width: 520px; margin: 0 auto; font-size: 14px; border: 1px solid #ccc; }
+  .paper.thermal { max-width: 300px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .paper .ph { text-align: center; border-bottom: 2px solid var(--red); padding-bottom: 8px; margin-bottom: 8px; }
+  .paper .dash { border-top: 1px dashed #999; margin: 8px 0; }
+  .paper .lr { display: flex; justify-content: space-between; gap: 6px; }
+  a.mail { display: block; text-align: center; padding: 14px 16px; border-radius: 12px; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; }
+  pre.email { white-space: pre-wrap; font-family: inherit; font-size: 14px; margin: 0; background: #0F1318; padding: 10px; border-radius: 8px; border: 1px solid var(--line); }
+  #reader { width: 100%; border-radius: 10px; overflow: hidden; }
+  footer { border-top: 1px solid var(--line); padding-top: 10px; text-align: center; font-size: 13px; color: var(--sub); }
+  .hide { display: none !important; }
+  @media print {
+    body * { visibility: hidden !important; }
+    #printArea, #printArea * { visibility: visible !important; }
+    #printArea { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo">DEMO MODE: all shops, barcodes, Cornwell SKUs, wholesale and list prices on this page are SAMPLE DATA, not real Cornwell pricing.</div>
+  <div class="brand"><div class="bar"></div><div><h1>Manning Tool Company</h1><small>Cornwell Tools truck route · Voice-to-Invoice demo</small></div></div>
+
+  <div class="tabs" id="tabs">
+    <button data-step="1" class="on">1 Site</button>
+    <button data-step="2" disabled>2 Scan</button>
+    <button data-step="3" disabled>3 Price</button>
+    <button data-step="4" disabled>4 Invoice</button>
+  </div>
+  <div class="muted" id="stopLine"></div>
+
+  <!-- STEP 1 -->
+  <section id="s1">
+    <h2>Step 1 · Where you are</h2>
+    <button class="big primary" id="gpsBtn">Use My GPS<small>Reads your phone location and finds the nearest saved or sample shop</small></button>
+    <button class="big" id="watchBtn">Live Tracking: Off<small>Keeps checking GPS and auto-detects arrival at a shop</small></button>
+    <div class="panel" id="gpsPanel"><div class="lbl">GPS status</div><div id="gpsStatus">Not started. Tap Use My GPS.</div><div class="diag" id="gpsDiag"></div></div>
+    <div class="panel accent">
+      <div class="lbl">Test real GPS anywhere</div>
+      <input id="spotName" placeholder="Name this spot (e.g. My shop test)" autocomplete="off">
+      <button class="big amber" id="saveSpotBtn">Save My Current Spot as a Shop<small>Saves your live GPS position as a test shop on this phone</small></button>
+      <div class="muted" id="savedList"></div>
+      <button class="big" id="clearSpotsBtn">Clear My Saved Spots</button>
+    </div>
+    <div class="lbl">Or simulate pulling up to a sample shop</div>
+    <div id="sampleShops" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="panel accent hide" id="arrivedPanel"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2" class="hide">
+    <h2>Step 2 · Scan product, cross-reference</h2>
+    <div class="lbl">Barcode / UPC on the box</div>
+    <input id="barcode" placeholder="Type or scan a barcode" inputmode="numeric" autocomplete="off">
+    <div class="row">
+      <button class="big primary" id="lookupBtn">Look Up</button>
+      <button class="big" id="camBtn">Scan with Camera</button>
+    </div>
+    <div id="reader" class="hide"></div>
+    <div class="panel warn hide" id="scanMsg"></div>
+    <div class="lbl">Tap a sample barcode</div>
+    <div id="sampleCodes" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="panel accent hide" id="productPanel"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="s3" class="hide">
+    <h2>Step 3 · Voice price trigger</h2>
+    <div class="panel" id="priceItem"></div>
+    <button class="big primary" id="micBtn">Start Listening<small>Say: "I'll sell it to you for one forty five"</small></button>
+    <div class="panel" id="micPanel"><div class="kv"><span>Mic state</span><span id="micState">Idle</span></div><div class="lbl">Live transcript</div><div id="transcript" style="font-size:17px">(nothing heard yet)</div><div class="diag" id="micDiag"></div></div>
+    <div class="lbl">Or simulate the voice trigger</div>
+    <button class="big amber" id="simGood"></button>
+    <button class="big" id="simLow"></button>
+    <div class="lbl">Or type the agreed price</div>
+    <input id="priceInput" placeholder="0.00" inputmode="decimal" autocomplete="off">
+    <div class="panel hide" id="marginPanel"></div>
+    <div class="panel hide" id="linesPanel"></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section id="s4" class="hide">
+    <h2>Step 4 · Instant invoice</h2>
+    <div class="row">
+      <button class="big amber" id="fmtStd">Standard Invoice</button>
+      <button class="big" id="fmtTherm">80mm Thermal Receipt</button>
+    </div>
+    <div class="paper" id="printArea"></div>
+    <div class="muted">The customer invoice never shows wholesale cost or margin.</div>
+    <button class="big primary" id="printBtn">Print / Paper Receipt<small>Opens the print dialog; only the invoice prints</small></button>
+    <div class="diag" id="printDiag"></div>
+    <button class="big" id="emailBtn">Email Invoice Preview</button>
+    <div class="panel accent hide" id="emailPanel"></div>
+    <button class="big" id="addMoreBtn">Add another item</button>
+    <button class="big" id="newStopBtn">Start new stop</button>
+  </section>
+
+  <details class="panel">
+    <summary style="cursor:pointer;font-weight:600">Device capability check</summary>
+    <div class="diag" id="capDiag"></div>
+  </details>
+
+  <footer>Demo built by Third Hand Consulting · Veteran-owned</footer>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return "$" + n.toFixed(2); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  var SAMPLE_SHOPS = [
+    { id: "bdf", name: "Basin Diesel & Fleet", contact: "Mike R. (Sample)", email: "mike.basin@example.com", note: "DEMO: weekly account, pays by card on the truck", lat: 42.2249, lng: -121.7817, town: "Klamath Falls (sample)", sample: true },
+    { id: "kaw", name: "Klamath Auto Works", contact: "Jess T. (Sample)", email: "jess.kaw@example.com", note: "DEMO: tool truck balance, prefers email invoices", lat: 42.2076, lng: -121.7442, town: "Klamath Falls (sample)", sample: true },
+    { id: "rvtb", name: "Rogue Valley Tire & Brake", contact: "Carlos M. (Sample)", email: "carlos.rvtb@example.com", note: "DEMO: fleet shop, monthly statement", lat: 42.3265, lng: -122.8756, town: "Medford (sample)", sample: true }
+  ];
+  var PRODUCTS = [
+    { barcode: "099575001234", sku: "DEMO-CW-IW12", name: "1/2 in. Drive Impact Wrench", brand: "Sample Brand A", wholesale: 142.0, list: 219.99, stock: 3 },
+    { barcode: "099575004567", sku: "DEMO-CW-RW10", name: "10 pc. Ratcheting Wrench Set", brand: "Sample Brand B", wholesale: 88.5, list: 139.99, stock: 5 },
+    { barcode: "099575007890", sku: "DEMO-CW-TW38", name: "3/8 in. Click Torque Wrench", brand: "Sample Brand A", wholesale: 64.25, list: 99.99, stock: 2 },
+    { barcode: "099575002468", sku: "DEMO-CW-DS01", name: "Handheld Diagnostic Scanner", brand: "Sample Brand C", wholesale: 310.0, list: 449.99, stock: 1 },
+    { barcode: "099575003579", sku: "DEMO-CW-PB04", name: "4 pc. Pry Bar Set", brand: "Sample Brand B", wholesale: 39.75, list: 64.99, stock: 6 },
+    { barcode: "099575006801", sku: "DEMO-CW-AH19", name: "Long Barrel Air Hammer Kit", brand: "Sample Brand C", wholesale: 52.1, list: 84.99, stock: 4 }
+  ];
+  var SPOT_KEY = "mtc_demo_saved_spots_v1";
+  var MATCH_M = 150; // meters
+
+  var state = { step: 1, shop: null, product: null, lines: [], hideCost: false, lastFix: null, saved: [], watchId: null, listening: false, receipt: "standard", invNo: "DEMO-" + (1000 + Math.floor(Math.random() * 9000)), invDate: "" };
+  state.invDate = new Date().toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+
+  function loadSpots() {
+    try { var raw = localStorage.getItem(SPOT_KEY); state.saved = raw ? JSON.parse(raw) : []; }
+    catch (e) { state.saved = []; $("savedList").textContent = "Saved spots cannot be stored on this browser (" + e.name + "). They will last only while the page is open."; state.storageBlocked = true; }
+  }
+  function saveSpots() {
+    if (state.storageBlocked) return;
+    try { localStorage.setItem(SPOT_KEY, JSON.stringify(state.saved)); } catch (e) { state.storageBlocked = true; }
+  }
+  function allShops() { return state.saved.concat(SAMPLE_SHOPS); }
+
+  function distM(aLat, aLng, bLat, bLng) {
+    var R = 6371000, r = Math.PI / 180;
+    var dLat = (bLat - aLat) * r, dLng = (bLng - aLng) * r;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(s));
+  }
+  function fmtDist(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1609.344).toFixed(1) + " mi"; }
+
+  // ---------- navigation ----------
+  function canGo(n) {
+    if (n === 1) return true;
+    if (n === 2) return !!state.shop;
+    if (n === 3) return !!state.shop && !!state.product;
+    if (n === 4) return !!state.shop && state.lines.length > 0;
+    return false;
+  }
+  function go(n) {
+    if (!canGo(n)) return;
+    state.step = n;
+    [1, 2, 3, 4].forEach(function (i) {
+      $("s" + i).classList.toggle("hide", i !== n);
+      var b = document.querySelector('.tabs button[data-step="' + i + '"]');
+      b.classList.toggle("on", i === n);
+      b.disabled = !canGo(i);
+    });
+    if (n === 3) renderPriceStep();
+    if (n === 4) renderInvoice();
+    if (n !== 2) stopScanner();
+    if (n !== 3) stopListening();
+    window.scrollTo(0, 0);
+    renderStop();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+    b.addEventListener("click", function () { go(parseInt(b.getAttribute("data-step"), 10)); });
+  });
+  function renderStop() {
+    var t = "";
+    if (state.shop) {
+      t = "Current stop: " + state.shop.name;
+      if (state.lines.length) t += " · " + state.lines.length + " item" + (state.lines.length > 1 ? "s" : "") + " on invoice · " + money(total());
+    }
+    $("stopLine").textContent = t;
+  }
+  function total() { return state.lines.reduce(function (a, l) { return a + l.price * l.qty; }, 0); }
+
+  // ---------- step 1: GPS ----------
+  function geoErrorText(err) {
+    var msg = (err && err.message) || "";
+    if (/permissions policy|disabled in this document/i.test(msg) || window.self !== window.top) {
+      if (/permissions policy|disabled/i.test(msg)) return "Blocked by page frame: this page is embedded inside another page that disables GPS. Open the demo link directly in Safari.";
+    }
+    if (!window.isSecureContext) return "Blocked: GPS only works on HTTPS pages.";
+    if (err.code === 1) return "Location permission denied. On iPhone: Settings > Privacy & Security > Location Services on, and Settings > Apps > Safari > Location > Allow (or tap 'aA' in the address bar > Website Settings > Location > Allow), then reload.";
+    if (err.code === 2) return "Position unavailable: the phone could not get a GPS fix. Try again outdoors or with Wi-Fi on.";
+    if (err.code === 3) return "Timeout: no GPS fix within 15 seconds. Try again.";
+    return "GPS error: " + msg;
+  }
+
+  function nearest(lat, lng) {
+    var best = null, bd = Infinity;
+    allShops().forEach(function (s) { var d = distM(lat, lng, s.lat, s.lng); if (d < bd) { bd = d; best = s; } });
+    return { shop: best, d: bd };
+  }
+
+  function onFix(pos, source) {
+    var c = pos.coords;
+    state.lastFix = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, t: new Date() };
+    var n = nearest(c.latitude, c.longitude);
+    $("gpsDiag").textContent = "Latitude: " + c.latitude.toFixed(6) + "\nLongitude: " + c.longitude.toFixed(6) + "\nAccuracy: ±" + Math.round(c.accuracy) + " m\nUpdated: " + state.lastFix.t.toLocaleTimeString() + (source === "watch" ? " (live tracking)" : "");
+    var radius = Math.max(MATCH_M, Math.min(c.accuracy || 0, 500));
+    if (n.shop && n.d <= radius) {
+      $("gpsStatus").textContent = "Arrived at " + n.shop.name + " (" + fmtDist(n.d) + " away).";
+      if (!state.shop || state.shop.id !== n.shop.id) arrive(n.shop, "GPS arrival at " + n.shop.name + ".");
+    } else if (n.shop) {
+      $("gpsStatus").textContent = "GPS fix received. Nearest shop is " + n.shop.name + ", " + fmtDist(n.d) + " away (match range " + Math.round(radius) + " m). Tap Save My Current Spot as a Shop to test arrival right here, or pick a sample shop.";
+    }
+    $("gpsBtn").disabled = false;
+    $("gpsBtn").firstChild.nodeValue = "Use My GPS";
+  }
+
+  function useGps() {
+    if (!navigator.geolocation) { $("gpsStatus").textContent = "This browser has no GPS support. Pick a sample shop below."; return; }
+    $("gpsBtn").disabled = true;
+    $("gpsBtn").firstChild.nodeValue = "Locating...";
+    $("gpsStatus").textContent = "Getting your location...";
+    navigator.geolocation.getCurrentPosition(
+      function (pos) { onFix(pos, "single"); },
+      function (err) { $("gpsBtn").disabled = false; $("gpsBtn").firstChild.nodeValue = "Use My GPS"; $("gpsStatus").textContent = geoErrorText(err); $("gpsDiag").textContent = "Error code " + err.code + ": " + (err.message || ""); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+  $("gpsBtn").addEventListener("click", useGps);
+
+  function toggleWatch() {
+    if (!navigator.geolocation) { $("gpsStatus").textContent = "This browser has no GPS support."; return; }
+    if (state.watchId !== null) {
+      navigator.geolocation.clearWatch(state.watchId);
+      state.watchId = null;
+      $("watchBtn").firstChild.nodeValue = "Live Tracking: Off";
+      return;
+    }
+    state.watchId = navigator.geolocation.watchPosition(
+      function (pos) { onFix(pos, "watch"); },
+      function (err) { $("gpsStatus").textContent = geoErrorText(err); $("gpsDiag").textContent = "Error code " + err.code + ": " + (err.message || ""); },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
+    $("watchBtn").firstChild.nodeValue = "Live Tracking: On (tap to stop)";
+    $("gpsStatus").textContent = "Live tracking started. Walk toward a saved spot to test auto-arrival.";
+  }
+  $("watchBtn").addEventListener("click", toggleWatch);
+
+  function saveSpot() {
+    var doSave = function (pos) {
+      var c = pos.coords;
+      state.lastFix = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, t: new Date() };
+      var name = ($("spotName").value || "").trim() || "My Test Shop " + (state.saved.length + 1);
+      var spot = { id: "spot-" + Date.now(), name: name + " (My saved spot)", contact: "Test Contact (Sample)", email: "test.shop@example.com", note: "DEMO: saved from live GPS on this phone", lat: c.latitude, lng: c.longitude, town: "Saved GPS spot", saved: true };
+      state.saved.unshift(spot);
+      saveSpots();
+      renderSaved();
+      $("gpsDiag").textContent = "Latitude: " + c.latitude.toFixed(6) + "\nLongitude: " + c.longitude.toFixed(6) + "\nAccuracy: ±" + Math.round(c.accuracy) + " m";
+      $("gpsStatus").textContent = "Saved \"" + spot.name + "\". Tap Use My GPS or turn on Live Tracking to watch it auto-detect this spot" + (state.storageBlocked ? " (kept only while this page stays open)" : "") + ".";
+      $("spotName").value = "";
+    };
+    if (state.lastFix && Date.now() - state.lastFix.t.getTime() < 60000) { doSave({ coords: { latitude: state.lastFix.lat, longitude: state.lastFix.lng, accuracy: state.lastFix.acc } }); return; }
+    if (!navigator.geolocation) { $("gpsStatus").textContent = "This browser has no GPS support."; return; }
+    $("gpsStatus").textContent = "Getting your location to save this spot...";
+    navigator.geolocation.getCurrentPosition(doSave, function (err) { $("gpsStatus").textContent = geoErrorText(err); $("gpsDiag").textContent = "Error code " + err.code + ": " + (err.message || ""); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  }
+  $("saveSpotBtn").addEventListener("click", saveSpot);
+  $("clearSpotsBtn").addEventListener("click", function () { state.saved = []; saveSpots(); renderSaved(); });
+
+  function renderSaved() {
+    $("savedList").textContent = state.saved.length ? "Saved spots on this phone: " + state.saved.map(function (s) { return s.name + " (" + s.lat.toFixed(5) + ", " + s.lng.toFixed(5) + ")"; }).join("; ") : "No saved spots yet.";
+  }
+
+  function arrive(shop, how) {
+    if (!state.shop || state.shop.id !== shop.id) { state.lines = []; state.product = null; $("priceInput").value = ""; }
+    state.shop = shop;
+    var p = $("arrivedPanel");
+    p.classList.remove("hide");
+    p.innerHTML = '<div class="lbl">Arrived (' + (shop.sample ? "DEMO sample shop" : "your saved GPS spot") + ')</div>' +
+      '<div class="kv"><span>Shop</span><span>' + esc(shop.name) + '</span></div>' +
+      '<div class="kv"><span>Contact</span><span>' + esc(shop.contact) + '</span></div>' +
+      '<div class="kv"><span>Email</span><span>' + esc(shop.email) + '</span></div>' +
+      '<div class="kv"><span>Account note</span><span>' + esc(shop.note) + '</span></div>' +
+      '<div class="muted">' + esc(how) + '</div>' +
+      '<button class="big primary" id="toScan">Next: Scan product</button>';
+    $("toScan").addEventListener("click", function () { go(2); });
+    renderStop();
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.disabled = !canGo(parseInt(b.getAttribute("data-step"), 10)); });
+  }
+
+  var shopBox = $("sampleShops");
+  SAMPLE_SHOPS.forEach(function (s) {
+    var b = document.createElement("button");
+    b.className = "big";
+    b.innerHTML = esc(s.name) + "<small>" + esc(s.contact) + " · " + esc(s.town) + "</small>";
+    b.addEventListener("click", function () { arrive(s, "Simulated arrival at " + s.name + "."); });
+    shopBox.appendChild(b);
+  });
+
+  // ---------- step 2: scan ----------
+  function lookup(code) {
+    var c = String(code || "").replace(/\s/g, "");
+    var p = null;
+    PRODUCTS.forEach(function (x) { if (x.barcode === c || x.sku.toLowerCase() === c.toLowerCase()) p = x; });
+    var m = $("scanMsg");
+    if (p) { state.product = p; $("barcode").value = c; m.classList.add("hide"); $("priceInput").value = ""; renderProduct(); }
+    else { state.product = null; $("productPanel").classList.add("hide"); m.classList.remove("hide"); m.textContent = 'No DEMO cross-reference for "' + c + '". Try one of the sample barcodes.'; }
+  }
+  $("lookupBtn").addEventListener("click", function () { lookup($("barcode").value); });
+  $("barcode").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); lookup($("barcode").value); } });
+
+  var codeBox = $("sampleCodes");
+  PRODUCTS.forEach(function (p) {
+    var b = document.createElement("button");
+    b.className = "big";
+    b.innerHTML = esc(p.name) + "<small>Sample UPC " + p.barcode + "</small>";
+    b.addEventListener("click", function () { lookup(p.barcode); });
+    codeBox.appendChild(b);
+  });
+
+  var scanner = null, scanning = false;
+  function stopScanner() {
+    if (scanner && scanning) {
+      scanning = false;
+      scanner.stop().then(function () { scanner.clear(); }).catch(function () {});
+    }
+    $("reader").classList.add("hide");
+    $("camBtn").firstChild.nodeValue = "Scan with Camera";
+  }
+  function startScanner() {
+    var m = $("scanMsg");
+    if (typeof Html5Qrcode === "undefined") { m.classList.remove("hide"); m.textContent = "Camera scanner library did not load (no internet?). Type the barcode or tap a sample barcode."; return; }
+    $("reader").classList.remove("hide");
+    m.classList.remove("hide"); m.textContent = "Starting camera... allow camera access if asked.";
+    scanner = scanner || new Html5Qrcode("reader", { formatsToSupport: [Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39], verbose: false });
+    scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: function (w, h) { return { width: Math.floor(w * 0.85), height: Math.floor(Math.min(h * 0.6, 180)) }; } },
+      function (text) { stopScanner(); lookup(text); },
+      function () {}
+    ).then(function () { scanning = true; $("camBtn").firstChild.nodeValue = "Stop Camera"; m.textContent = "Point the camera at a barcode..."; })
+     .catch(function (e) { $("reader").classList.add("hide"); m.textContent = "Camera could not start: " + (e && e.message ? e.message : e) + ". On iPhone allow camera for this site, and make sure the page is opened directly over HTTPS. Type the barcode or tap a sample barcode."; });
+  }
+  $("camBtn").addEventListener("click", function () { if (scanning) stopScanner(); else startScanner(); });
+
+  function renderProduct() {
+    var p = state.product; if (!p) return;
+    var el = $("productPanel");
+    el.classList.remove("hide");
+    el.innerHTML = '<div class="lbl">Cross-reference (DEMO data)</div>' +
+      '<div>Scanned barcode <b>' + esc(p.barcode) + '</b> → Cornwell SKU <b>' + esc(p.sku) + '</b></div>' +
+      '<div class="kv"><span>Product</span><span>' + esc(p.name) + '</span></div>' +
+      '<div class="kv"><span>Brand</span><span>' + esc(p.brand) + ' (sample)</span></div>' +
+      '<div class="kv"><span>Cornwell SKU</span><span>' + esc(p.sku) + '</span></div>' +
+      '<div class="kv"><span>Private dealer wholesale cost</span><span>' + (state.hideCost ? "Hidden" : money(p.wholesale) + " DEMO") + '</span></div>' +
+      '<div class="kv"><span>Suggested list price</span><span>' + money(p.list) + ' DEMO</span></div>' +
+      '<div class="kv"><span>Truck stock</span><span>' + p.stock + ' on truck (sample)</span></div>' +
+      '<button class="big" id="hideBtn2">' + (state.hideCost ? "Show wholesale (hidden now)" : "Hide wholesale (customer nearby)") + '</button>' +
+      '<button class="big primary" id="toPrice">Next: Set the price</button>';
+    $("hideBtn2").addEventListener("click", function () { state.hideCost = !state.hideCost; renderProduct(); });
+    $("toPrice").addEventListener("click", function () { go(3); });
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.disabled = !canGo(parseInt(b.getAttribute("data-step"), 10)); });
+  }
+
+  // ---------- step 3: voice ----------
+  var ONES = { zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+  var TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+
+  function wordsToNumber(tokens) {
+    var total = 0, cur = 0, seen = false, prevUnit = false;
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i];
+      if (t in TENS && prevUnit && cur > 0 && cur < 10) { cur = cur * 100 + TENS[t]; prevUnit = false; seen = true; }
+      else if (t in ONES) {
+        if (prevUnit && ONES[t] < 10 && cur > 0 && cur < 10) { cur = cur * 100 + ONES[t]; prevUnit = false; } // "two oh five" style not used; keep simple
+        else { cur += ONES[t]; prevUnit = ONES[t] > 0 && ONES[t] < 10; }
+        seen = true;
+      }
+      else if (t in TENS) { cur += TENS[t]; prevUnit = false; seen = true; }
+      else if (t === "hundred") { cur = (cur || 1) * 100; prevUnit = false; seen = true; }
+      else if (t === "thousand") { total += (cur || 1) * 1000; cur = 0; prevUnit = false; seen = true; }
+      else prevUnit = false;
+    }
+    return seen ? total + cur : null;
+  }
+
+  function parsePrice(raw) {
+    var t = String(raw || "").toLowerCase().replace(/,/g, "").replace(/[’]/g, "'");
+    var triggered = /(sell it|sell ya|sell you|i'll do|ill do|do it for|let it go|make it|for you for|give it to you|give you it|let you have it|how about|take it for)/.test(t);
+    var m = t.match(/\$\s*(\d+(?:\.\d{1,2})?)|(\d+(?:\.\d{1,2})?)\s*(?:dollars|bucks)|(\d+(?:\.\d{1,2})?)/);
+    if (m) {
+      var v = parseFloat(m[1] || m[2] || m[3]);
+      var cents = t.match(/\d+\s*(?:dollars|bucks)?\s*(?:and\s*)?(\d{1,2})\s*cents/);
+      if (cents && m[0].indexOf(".") === -1) v += parseInt(cents[1], 10) / 100;
+      return { price: isNaN(v) ? null : v, triggered: triggered };
+    }
+    var tokens = t.replace(/-/g, " ").replace(/[^a-z\s]/g, " ").split(/\s+/).filter(function (x) { return x && x !== "and" && x !== "dollars" && x !== "dollar" && x !== "bucks"; });
+    // find first number word and read the run of number words
+    var run = [], started = false, centsW = null;
+    for (var i = 0; i < tokens.length; i++) {
+      var w = tokens[i];
+      var isNum = (w in ONES) || (w in TENS) || w === "hundred" || w === "thousand";
+      if (isNum) { run.push(w); started = true; }
+      else if (started) {
+        if (w === "cents") { centsW = wordsToNumber(run); run = []; }
+        break;
+      }
+    }
+    var whole = wordsToNumber(run);
+    if (whole === null && centsW !== null) whole = 0;
+    if (whole !== null && centsW !== null) whole += centsW / 100;
+    return { price: whole, triggered: triggered };
+  }
+  window.__mtcParsePrice = parsePrice;
+
+  var rec = null, wantListen = false, restarts = 0;
+  function SR() { return window.SpeechRecognition || window.webkitSpeechRecognition; }
+  function setMic(s) { $("micState").textContent = s; }
+  function micErrorText(code) {
+    if (code === "not-allowed") return "not-allowed: microphone or speech permission was denied, or this page is embedded in a frame that blocks the mic. On iPhone: Settings > Apps > Safari > Microphone, and allow the site prompt. If opened inside another app, open the link directly in Safari.";
+    if (code === "service-not-allowed") return "service-not-allowed: iOS blocked speech recognition. Check Settings > General > Keyboard > Enable Dictation, and Siri & Search.";
+    if (code === "no-speech") return "no-speech: nothing was heard. Keep talking after the mic starts.";
+    if (code === "audio-capture") return "audio-capture: no microphone found or it is in use by another app.";
+    if (code === "network") return "network: speech recognition needs an internet connection.";
+    if (code === "aborted") return "aborted: listening was stopped.";
+    return code + ": speech recognition error.";
+  }
+
+  function applySpoken(text) {
+    $("transcript").textContent = '"' + text + '"';
+    var r = parsePrice(text);
+    if (r.price !== null) {
+      $("priceInput").value = r.price.toFixed(2);
+      $("micDiag").textContent = (r.triggered ? "Trigger phrase heard. " : "Heard a price (no trigger phrase, still applied). ") + "Price set to " + money(r.price) + ".";
+      renderMargin();
+      return true;
+    }
+    $("micDiag").textContent = "No dollar amount heard. Try again or type the price.";
+    return false;
+  }
+
+  function startListening() {
+    var C = SR();
+    if (!C) { setMic("Unsupported"); $("micDiag").textContent = "unsupported: this browser has no speech recognition. Use a simulate button or type the price."; return; }
+    wantListen = true; restarts = 0;
+    try {
+      rec = new C();
+      rec.lang = "en-US";
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 3;
+      rec.onstart = function () { state.listening = true; setMic("Listening"); $("micBtn").classList.add("rec"); $("micBtn").firstChild.nodeValue = "Listening... tap to stop"; };
+      rec.onaudiostart = function () { setMic("Listening (mic on)"); };
+      rec.onspeechstart = function () { setMic("Hearing speech..."); };
+      rec.onresult = function (ev) {
+        var txt = "", fin = false;
+        for (var i = 0; i < ev.results.length; i++) { txt += ev.results[i][0].transcript; if (ev.results[i].isFinal) fin = true; }
+        $("transcript").textContent = '"' + txt + '"';
+        if (fin) {
+          var ok = false;
+          for (var j = 0; j < ev.results.length && !ok; j++) {
+            for (var a = 0; a < ev.results[j].length && !ok; a++) {
+              var alt = ev.results[j][a].transcript;
+              var pr = parsePrice(alt);
+              if (pr.price !== null && pr.triggered) { ok = applySpoken(alt); }
+            }
+          }
+          if (!ok) ok = applySpoken(txt);
+          if (ok) { wantListen = false; }
+        }
+      };
+      rec.onerror = function (ev) {
+        var code = ev && ev.error ? ev.error : "unknown";
+        if (code === "no-speech" && wantListen && restarts < 4) { return; }
+        $("micDiag").textContent = micErrorText(code);
+        if (code !== "no-speech") wantListen = false;
+        setMic("Error: " + code);
+      };
+      rec.onend = function () {
+        if (wantListen && restarts < 6) {
+          restarts++;
+          try { rec.start(); setMic("Listening (restarted)"); return; } catch (e) {}
+        }
+        state.listening = false;
+        $("micBtn").classList.remove("rec");
+        $("micBtn").firstChild.nodeValue = "Start Listening";
+        if ($("micState").textContent.indexOf("Error") !== 0) setMic("Idle");
+      };
+      rec.start(); // synchronous, inside the tap handler (required by iOS Safari)
+      setMic("Starting...");
+    } catch (e) {
+      wantListen = false;
+      setMic("Error");
+      $("micDiag").textContent = "Could not start the mic: " + (e && e.name ? e.name + " " + e.message : e);
+    }
+  }
+  function stopListening() {
+    wantListen = false;
+    try { if (rec) rec.stop(); } catch (e) {}
+    state.listening = false;
+    $("micBtn").classList.remove("rec");
+    $("micBtn").firstChild.nodeValue = "Start Listening";
+  }
+  $("micBtn").addEventListener("click", function () { if (wantListen || state.listening) { stopListening(); setMic("Idle"); } else startListening(); });
+
+  function currentPrice() {
+    var v = parseFloat(($("priceInput").value || "").replace(/[^0-9.]/g, ""));
+    return isNaN(v) ? null : v;
+  }
+  $("priceInput").addEventListener("input", renderMargin);
+
+  function renderPriceStep() {
+    var p = state.product; if (!p) return;
+    $("priceItem").innerHTML = '<div class="kv"><span>Item</span><span>' + esc(p.name) + '</span></div><div class="kv"><span>Cornwell SKU</span><span>' + esc(p.sku) + '</span></div><div class="kv"><span>Wholesale cost</span><span>' + (state.hideCost ? "Hidden" : money(p.wholesale) + " DEMO") + '</span></div><button class="big" id="hideBtn3">' + (state.hideCost ? "Show wholesale" : "Hide wholesale") + '</button>';
+    $("hideBtn3").addEventListener("click", function () { state.hideCost = !state.hideCost; renderPriceStep(); renderMargin(); });
+    var good = Math.round(p.wholesale * 1.4), low = Math.round(p.wholesale * 1.08);
+    $("simGood").innerHTML = '"I\'ll sell it to you for $' + good + '"<small>Healthy margin example</small>';
+    $("simLow").innerHTML = '"I\'ll do ' + low + '"<small>Low margin example (under 15%)</small>';
+    $("simGood").onclick = function () { applySpoken("I'll sell it to you for $" + good); };
+    $("simLow").onclick = function () { applySpoken("I'll do " + low); };
+    renderMargin();
+    renderLines();
+  }
+
+  function renderMargin() {
+    var p = state.product, price = currentPrice(), el = $("marginPanel");
+    if (!p || price === null) { el.classList.add("hide"); return; }
+    var profit = price - p.wholesale, margin = price > 0 ? (profit / price) * 100 : -100;
+    var level = price < p.wholesale ? "bad" : margin < 15 ? "warn" : "good";
+    el.className = "panel " + level;
+    var html = '<div class="kv"><span>Agreed price</span><span>' + money(price) + '</span></div>';
+    if (state.hideCost) html += '<div class="muted">Profit and margin hidden while wholesale is hidden.</div>';
+    else {
+      html += '<div class="kv"><span>Profit vs wholesale (DEMO)</span><span>' + money(profit) + '</span></div><div class="kv"><span>Gross margin</span><span>' + margin.toFixed(1) + '%</span></div>';
+      if (level === "bad") html += '<div style="color:#FF5A6E;font-weight:700">Warning: this price is below your wholesale cost.</div>';
+      if (level === "warn") html += '<div style="color:#E8A317;font-weight:700">Warning: margin is under 15%.</div>';
+      if (level === "good") html += '<div style="color:#3FB36B;font-weight:700">Good margin.</div>';
+    }
+    html += '<button class="big primary" id="addLineBtn">Add to Invoice</button>';
+    el.innerHTML = html;
+    $("addLineBtn").addEventListener("click", function () {
+      var existing = null;
+      state.lines.forEach(function (l) { if (l.sku === p.sku) existing = l; });
+      if (existing) { existing.price = price; existing.qty += 1; } else state.lines.push({ sku: p.sku, name: p.name, price: price, qty: 1 });
+      renderLines(); renderStop();
+      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.disabled = !canGo(parseInt(b.getAttribute("data-step"), 10)); });
+    });
+  }
+
+  function renderLines() {
+    var el = $("linesPanel");
+    if (!state.lines.length) { el.classList.add("hide"); return; }
+    el.classList.remove("hide");
+    var html = '<div class="lbl">On this invoice</div>';
+    state.lines.forEach(function (l) {
+      html += '<div class="kv"><span>' + l.qty + " x " + esc(l.name) + '</span><span>' + money(l.price * l.qty) + ' <button data-rm="' + esc(l.sku) + '" style="margin-left:6px;background:transparent;border:1px solid #36404C;color:#A7B0BB;border-radius:8px;padding:6px 10px">Remove</button></span></div>';
+    });
+    html += '<div class="kv"><span>Total</span><span>' + money(total()) + '</span></div><button class="big" id="scanAnother">Scan another item</button><button class="big primary" id="toInvoice">Next: Build Invoice</button>';
+    el.innerHTML = html;
+    Array.prototype.forEach.call(el.querySelectorAll("[data-rm]"), function (b) {
+      b.addEventListener("click", function () { var s = b.getAttribute("data-rm"); state.lines = state.lines.filter(function (l) { return l.sku !== s; }); renderLines(); renderStop(); });
+    });
+    $("scanAnother").addEventListener("click", resetItem);
+    $("toInvoice").addEventListener("click", function () { go(4); });
+  }
+  function resetItem() {
+    state.product = null; $("barcode").value = ""; $("priceInput").value = ""; $("productPanel").classList.add("hide");
+    $("transcript").textContent = "(nothing heard yet)"; $("micDiag").textContent = "";
+    go(2);
+  }
+
+  // ---------- step 4: invoice ----------
+  function renderInvoice() {
+    var s = state.shop; if (!s) return;
+    var th = state.receipt === "thermal";
+    var h = '<div class="ph"><div style="font-size:' + (th ? 15 : 20) + 'px;font-weight:800">MANNING TOOL COMPANY</div><div>Cornwell Tools · Mobile Tool Route</div><div style="font-size:11px;color:#8A5A00;font-weight:700">DEMO INVOICE · SAMPLE DATA</div></div>';
+    h += '<div class="lr"><span>Invoice #: ' + state.invNo + '</span><span>' + esc(state.invDate) + '</span></div>';
+    h += '<div style="margin-top:6px"><div><b>Bill to:</b> ' + esc(s.name) + '</div><div>Attn: ' + esc(s.contact.replace(" (Sample)", "")) + '</div><div>' + esc(s.email) + '</div></div><div class="dash"></div>';
+    state.lines.forEach(function (l) {
+      h += '<div style="margin-bottom:6px"><div>' + esc(l.name) + '</div><div class="lr"><span>' + esc(l.sku) + ' · ' + l.qty + ' @ ' + money(l.price) + '</span><span>' + money(l.price * l.qty) + '</span></div></div>';
+    });
+    h += '<div class="dash"></div><div class="lr"><span>Subtotal</span><span>' + money(total()) + '</span></div><div class="lr"><span>Tax</span><span>Per account setup</span></div><div class="lr" style="font-weight:800;font-size:' + (th ? 14 : 17) + 'px"><span>Total</span><span>' + money(total()) + '</span></div><div style="text-align:center;margin-top:10px;font-size:12px">Thank you for your business!</div>';
+    var pa = $("printArea");
+    pa.className = "paper" + (th ? " thermal" : "");
+    pa.innerHTML = h;
+    $("fmtStd").className = "big" + (th ? "" : " amber");
+    $("fmtTherm").className = "big" + (th ? " amber" : "");
+  }
+  $("fmtStd").addEventListener("click", function () { state.receipt = "standard"; renderInvoice(); });
+  $("fmtTherm").addEventListener("click", function () { state.receipt = "thermal"; renderInvoice(); });
+  $("printBtn").addEventListener("click", function () {
+    try { window.print(); $("printDiag").textContent = "Print dialog requested. If nothing opened, this page is embedded in another app; open the link directly in Safari and use Share > Print."; }
+    catch (e) { $("printDiag").textContent = "Print failed: " + e.name; }
+  });
+
+  function emailBody() {
+    var s = state.shop;
+    var who = s ? s.contact.replace(" (Sample)", "") : "Customer";
+    var rows = state.lines.map(function (l) { return l.qty + " x " + l.name + " (" + l.sku + ")  " + money(l.price * l.qty); }).join("\n");
+    return "Hi " + who + ",\n\nThank you for your business. Here is your invoice from Manning Tool Company.\n\nInvoice " + state.invNo + " (DEMO)\nShop: " + (s ? s.name : "") + "\nDate: " + state.invDate + "\n\n" + rows + "\n\nTotal: " + money(total()) + "\n\nThanks,\nManning Tool Company\nCornwell Tools";
+  }
+  function emailSubject() { return "Manning Tool Company Invoice " + state.invNo + " (DEMO)"; }
+  $("emailBtn").addEventListener("click", function () {
+    var el = $("emailPanel");
+    if (!el.classList.contains("hide")) { el.classList.add("hide"); return; }
+    var s = state.shop;
+    var mailto = "mailto:" + (s ? s.email : "") + "?subject=" + encodeURIComponent(emailSubject()) + "&body=" + encodeURIComponent(emailBody());
+    el.classList.remove("hide");
+    el.innerHTML = '<div class="lbl">Email preview (nothing is sent)</div><div class="kv"><span>To</span><span>' + esc(s ? s.email : "") + '</span></div><div class="kv"><span>Subject</span><span>' + esc(emailSubject()) + '</span></div><pre class="email" id="emailText">' + esc(emailBody()) + '</pre><button class="big" id="copyBtn">Copy Email Text</button><div class="muted" id="copyMsg"></div><a class="mail" href="' + esc(mailto) + '">Open in Mail App (you press send)</a>';
+    $("copyBtn").addEventListener("click", function () {
+      var text = "Subject: " + emailSubject() + "\n\n" + emailBody();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { $("copyMsg").textContent = "Copied."; }, function () { $("copyMsg").textContent = "Copy blocked by this browser. Select the text above to copy."; });
+      else $("copyMsg").textContent = "Copy not supported here. Select the text above to copy.";
+    });
+  });
+  $("addMoreBtn").addEventListener("click", resetItem);
+  $("newStopBtn").addEventListener("click", function () {
+    state.shop = null; state.lines = []; state.product = null; $("arrivedPanel").classList.add("hide"); $("emailPanel").classList.add("hide");
+    $("barcode").value = ""; $("priceInput").value = ""; $("gpsStatus").textContent = "Not started. Tap Use My GPS."; $("gpsDiag").textContent = "";
+    go(1);
+  });
+
+  // ---------- capability check ----------
+  function caps() {
+    var framed = false;
+    try { framed = window.self !== window.top; } catch (e) { framed = true; }
+    var storage = "yes";
+    try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); } catch (e) { storage = "no (" + e.name + ")"; }
+    var lines = [
+      "Embedded in a frame: " + (framed ? "YES (GPS, mic, camera may be blocked)" : "no (top-level page)"),
+      "Secure HTTPS context: " + (window.isSecureContext ? "yes" : "no"),
+      "GPS available: " + (navigator.geolocation ? "yes" : "no"),
+      "Speech recognition: " + (SR() ? "yes" + (window.webkitSpeechRecognition && !window.SpeechRecognition ? " (webkit)" : "") : "no"),
+      "Camera access API: " + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? "yes" : "no"),
+      "Camera scanner library loaded: " + (typeof Html5Qrcode !== "undefined" ? "yes" : "no"),
+      "Local storage (saved spots): " + storage
+    ];
+    $("capDiag").textContent = lines.join("\n");
+  }
+
+  loadSpots();
+  renderSaved();
+  caps();
+  go(1);
+})();
+</script>
+</body>
+</html>
