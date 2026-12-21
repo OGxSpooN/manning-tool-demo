@@ -76,6 +76,32 @@
   .cat-card:hover { border-color: var(--amber); }
   .cat-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
+  /* Mode Switcher & Ingest / Load Mode */
+  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 12px; background: #0F1318; border: 1px solid var(--line); }
+  .mode-switch button { min-height: 44px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--sub); font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; transition: all .15s ease; }
+  .mode-switch button.sell-on { background: var(--red); color: #fff; border-color: var(--red); }
+  .mode-switch button.ingest-on { background: var(--blue); color: #fff; border-color: #60A5FA; box-shadow: 0 0 0 2px rgba(59,130,246,0.28); }
+  .ingest-banner { border: 1.5px solid #60A5FA; background: linear-gradient(135deg, rgba(30,58,138,0.45), rgba(120,53,15,0.35)); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }
+  .ingest-banner-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge.ingest { background: #1D4ED8; border-color: #60A5FA; color: #DBEAFE; }
+  .badge.paused { background: #78350F; border-color: var(--amber); color: #FDE68A; }
+  .qty-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .qty-chip { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .qty-chip.on { background: var(--amber); border-color: var(--amber); color: #1B1F24; }
+  .qi-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .qi-tabs button { min-height: 42px; border-radius: 9px; border: 1px solid var(--line); background: var(--card2); color: var(--sub); font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+  .qi-tabs button.on { background: var(--amber); border-color: var(--amber); color: #1B1F24; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .kpi-box { background: #0F1318; border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; }
+  .kpi-box .num { font-size: 19px; font-weight: 800; color: var(--ink); }
+  .kpi-box .cap { font-size: 11px; color: var(--sub); margin-top: 2px; }
+  .log-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; background: var(--card2); display: flex; flex-direction: column; gap: 6px; }
+  .log-row.undone { opacity: 0.55; }
+  .log-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mini-btn { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0F1318; color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mini-btn:hover { border-color: var(--amber); }
+  .mini-btn.danger { border-color: #7F1D1D; color: #FCA5A5; }
+
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #144528; border: 1px solid var(--green); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; z-index: 999; box-shadow: 0 6px 24px rgba(0,0,0,0.5); max-width: 92vw; text-align: center; }
 
   .paper { background: #fff; color: #111; border-radius: 8px; padding: 18px; width: 100%; max-width: 520px; margin: 0 auto; font-size: 14px; border: 1px solid #ccc; }
@@ -132,6 +158,25 @@
   <!-- STEP 2: LIVE SCANNER & LOOKUP -->
   <section id="s2" class="hide">
     <h2>Step 2 · Live Scan &amp; SKU Cross-Lookup</h2>
+    <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Scanner Mode">
+      <button type="button" id="modeSellBtn" class="sell-on">Sell Mode</button>
+      <button type="button" id="modeIngestBtn">Ingest / Load Mode</button>
+    </div>
+    <div class="ingest-banner hide" id="ingestBanner">
+      <div class="ingest-banner-top">
+        <span class="badge ingest">INGEST / LOAD MODE</span>
+        <span class="badge demo">RECEIVING STOCK</span>
+      </div>
+      <div style="font-size:13.5px;line-height:1.4;">Matched barcodes automatically add to truck stock. Unmatched barcodes pause scanning so you can link to a Cornwell SKU or add a new tool in one tap.</div>
+      <div class="qty-bar">
+        <span class="lbl" style="margin:0;">Scan Qty:</span>
+        <button type="button" class="qty-chip on" data-bqty="1">+1</button>
+        <button type="button" class="qty-chip" data-bqty="2">+2</button>
+        <button type="button" class="qty-chip" data-bqty="5">+5</button>
+        <button type="button" class="qty-chip" data-bqty="10">+10</button>
+        <input id="ingestBatchQty" type="number" min="1" value="1" style="width:76px;min-height:34px;padding:4px 8px;font-size:14px;" aria-label="Batch receive quantity">
+      </div>
+    </div>
     <div class="muted" id="catBanner">Loading Cornwell catalog...</div>
 
     <div class="row">
@@ -196,6 +241,92 @@
           <input id="newList" placeholder="MSRP / List ($)" inputmode="decimal" autocomplete="off">
         </div>
         <button class="big good" id="saveNewProdBtn">Save New Product &amp; Open<small>Adds to catalog, saves locally, and includes in Excel exports</small></button>
+      </div>
+    </div>
+
+    <!-- Quick Ingest Card (Ingest / Load Mode unmatched barcode) -->
+    <div class="panel warn hide" id="quickIngestPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge paused">Scanner paused while saving</span>
+        <span class="badge mono" id="qiBarcodeBadge"></span>
+      </div>
+      <div id="qiTitle" style="font-weight:700;font-size:15.5px;">Unmatched barcode ready to load</div>
+      <div class="qi-tabs">
+        <button type="button" id="qiTabLink" class="on">Link to Existing SKU</button>
+        <button type="button" id="qiTabNew">Add New Product</button>
+      </div>
+
+      <div id="qiPaneLink" style="display:flex;flex-direction:column;gap:8px;">
+        <input id="qiMapFilter" placeholder="Filter existing Cornwell SKUs or product names..." autocomplete="off">
+        <select id="qiMapSelect"></select>
+        <div class="row">
+          <div>
+            <div class="lbl">Qty Received</div>
+            <input id="qiMapQty" type="number" min="1" value="1" inputmode="numeric">
+          </div>
+        </div>
+        <button type="button" class="big amber" id="qiSaveMapBtn">Link &amp; Scan Next<small>Links barcode to SKU, adds qty to truck stock, resumes camera</small></button>
+      </div>
+
+      <div id="qiPaneNew" class="hide" style="display:flex;flex-direction:column;gap:8px;">
+        <input id="qiNewBarcode" placeholder="Scanned barcode" readonly>
+        <div class="row">
+          <input id="qiNewSku" placeholder="Cornwell SKU (e.g. JR72X)" autocomplete="off">
+          <input id="qiNewCategory" placeholder="Category (sticky)" autocomplete="off" value="Ratchets">
+        </div>
+        <input id="qiNewName" placeholder="Product name" autocomplete="off">
+        <div class="row">
+          <input id="qiNewBrand" placeholder="Brand" autocomplete="off" value="Cornwell">
+          <input id="qiNewQty" type="number" min="1" value="1" placeholder="Qty Received" inputmode="numeric">
+        </div>
+        <div class="row">
+          <input id="qiNewWholesale" placeholder="Wholesale cost ($)" inputmode="decimal" autocomplete="off">
+          <input id="qiNewList" placeholder="MSRP / List ($)" inputmode="decimal" autocomplete="off">
+        </div>
+        <button type="button" class="big good" id="qiSaveNewBtn">Save &amp; Scan Next<small>Adds new Cornwell tool, updates stock, resumes camera</small></button>
+      </div>
+
+      <button type="button" class="big" id="qiSkipBtn">Skip / Resume Scanning<small>Ignore this barcode and continue receiving</small></button>
+    </div>
+
+    <!-- Inline Quick Edit Panel for Ingest Session Rows -->
+    <div class="panel accent hide" id="ingestEditPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div class="lbl" style="margin:0;">Quick Edit Loaded Item</div>
+        <span class="badge sku" id="ieSkuBadge"></span>
+      </div>
+      <input id="ieName" placeholder="Product name">
+      <div class="row">
+        <div><div class="lbl">Wholesale ($)</div><input id="ieWholesale" inputmode="decimal"></div>
+        <div><div class="lbl">MSRP ($)</div><input id="ieList" inputmode="decimal"></div>
+        <div><div class="lbl">Truck Qty</div><input id="ieQty" type="number" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <button type="button" class="big good" id="ieSaveBtn">Save Changes</button>
+        <button type="button" class="big" id="ieCancelBtn">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Load Session Summary & Log (Ingest / Load Mode) -->
+    <div class="panel hide" id="ingestSessionPanel" style="border-color:#60A5FA;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="lbl" style="margin:0;">Load Session Summary</div>
+        <span class="badge ingest" id="ingestLogCount">0 scans</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="num" id="kpiUnits">0</div><div class="cap">Units Loaded</div></div>
+        <div class="kpi-box"><div class="num" id="kpiMatched">0</div><div class="cap">Matched</div></div>
+        <div class="kpi-box"><div class="num" id="kpiMapped">0</div><div class="cap">Mapped</div></div>
+        <div class="kpi-box"><div class="num" id="kpiAdded">0</div><div class="cap">New Items</div></div>
+      </div>
+      <div class="row">
+        <button type="button" class="big amber" id="ingestExportXlsxBtn">Export Updated Excel (.xlsx)</button>
+        <button type="button" class="big" id="ingestExportCsvBtn">Export CSV</button>
+      </div>
+      <button type="button" class="big" id="ingestResetLogBtn">Reset Session Log<small>Clears session counters only (keeps all saved catalog items)</small></button>
+      <div class="lbl">Load Session Log</div>
+      <div id="ingestLogList" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;">
+        <div class="muted">No items loaded yet in this session. Scan any barcode to begin receiving stock.</div>
       </div>
     </div>
 
@@ -342,7 +473,12 @@
     catalogSource: "Default cornwell-catalog.csv",
     localEdits: 0,
     activeCategory: "All",
-    unknownCode: ""
+    unknownCode: "",
+    scanMode: "sell",
+    ingestPaused: false,
+    stickyCategory: "Ratchets",
+    editingSku: null,
+    ingestSession: { units: 0, matched: 0, mapped: 0, added: 0, log: [] }
   };
 
   var toastTimer = null;
@@ -714,11 +850,230 @@
     return null;
   }
 
+  function getBatchQty() {
+    var v = parseInt(($("ingestBatchQty") && $("ingestBatchQty").value) || "1", 10);
+    return (!isNaN(v) && v > 0) ? v : 1;
+  }
+
+  function setScanMode(mode) {
+    state.scanMode = (mode === "ingest") ? "ingest" : "sell";
+    var isIngest = state.scanMode === "ingest";
+    $("modeSellBtn").className = isIngest ? "" : "sell-on";
+    $("modeIngestBtn").className = isIngest ? "ingest-on" : "";
+    $("ingestBanner").classList.toggle("hide", !isIngest);
+    $("ingestSessionPanel").classList.toggle("hide", !isIngest);
+    $("lookupBtn").textContent = isIngest ? "Scan / Load Code" : "Look Up Code";
+    if (isIngest) {
+      $("productPanel").classList.add("hide");
+      $("unknownPanel").classList.add("hide");
+      renderIngestSession();
+    } else {
+      state.ingestPaused = false;
+      updateScannerHud();
+      $("quickIngestPanel").classList.add("hide");
+      $("ingestEditPanel").classList.add("hide");
+    }
+  }
+
+  function updateScannerHud() {
+    var badge = $("scanHudBadge");
+    if (!badge) return;
+    if (state.ingestPaused) {
+      badge.className = "badge paused";
+      badge.textContent = "PAUSED · Finish saving item";
+    } else if (state.scanMode === "ingest") {
+      badge.className = "badge ingest";
+      badge.textContent = "INGEST LIVE · Scan truck stock";
+    } else {
+      badge.className = "badge live";
+      badge.textContent = "LIVE · Point at any barcode";
+    }
+  }
+
+  function resumeIngestScanning() {
+    state.ingestPaused = false;
+    state.unknownCode = "";
+    lastCode = "";
+    lastCodeAt = 0;
+    $("quickIngestPanel").classList.add("hide");
+    $("barcode").value = "";
+    updateScannerHud();
+  }
+
+  function openQuickIngest(code) {
+    state.ingestPaused = true;
+    state.unknownCode = code;
+    updateScannerHud();
+    $("qiBarcodeBadge").textContent = code;
+    $("qiTitle").textContent = 'Barcode "' + code + '" not in catalog yet';
+    $("qiMapFilter").value = "";
+    $("qiMapQty").value = String(getBatchQty());
+    populateSelectForElement("qiMapSelect", "");
+    $("qiNewBarcode").value = code;
+    $("qiNewSku").value = "";
+    $("qiNewName").value = "";
+    $("qiNewCategory").value = state.stickyCategory || "Ratchets";
+    $("qiNewBrand").value = "Cornwell";
+    $("qiNewQty").value = String(getBatchQty());
+    $("qiNewWholesale").value = "";
+    $("qiNewList").value = "";
+    setQuickIngestTab("link");
+    $("quickIngestPanel").classList.remove("hide");
+  }
+
+  function setQuickIngestTab(tab) {
+    var isLink = tab === "link";
+    $("qiTabLink").classList.toggle("on", isLink);
+    $("qiTabNew").classList.toggle("on", !isLink);
+    $("qiPaneLink").classList.toggle("hide", !isLink);
+    $("qiPaneNew").classList.toggle("hide", isLink);
+  }
+
+  function addIngestLog(entry) {
+    state.ingestSession.log.unshift(entry);
+    renderIngestSession();
+  }
+
+  function renderIngestSession() {
+    var s = state.ingestSession;
+    $("kpiUnits").textContent = String(s.units);
+    $("kpiMatched").textContent = String(s.matched);
+    $("kpiMapped").textContent = String(s.mapped);
+    $("kpiAdded").textContent = String(s.added);
+    $("ingestLogCount").textContent = s.log.length + (s.log.length === 1 ? " scan" : " scans");
+    var list = $("ingestLogList");
+    list.innerHTML = "";
+    if (!s.log.length) {
+      list.innerHTML = '<div class="muted">No items loaded yet in this session. Scan any barcode to begin receiving stock.</div>';
+      return;
+    }
+    s.log.forEach(function (entry) {
+      var prod = state.catalog.find(function (x) { return x.cornwell_sku === entry.sku; });
+      var liveQty = prod ? prod.truck_qty : entry.newQty;
+      var row = document.createElement("div");
+      row.className = "log-row" + (entry.undone ? " undone" : "");
+      var badgeCls = entry.action === "added" ? "live" : (entry.action === "mapped" ? "demo" : "ingest");
+      var actionLabel = entry.undone ? "UNDONE" : (entry.action === "added" ? ("NEW +" + entry.delta) : (entry.action === "mapped" ? ("MAPPED +" + entry.delta) : ("+" + entry.delta + " LOADED")));
+      row.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+          '<span><span class="badge ' + badgeCls + '">' + esc(actionLabel) + '</span> <span class="badge sku">' + esc(entry.sku) + '</span></span>' +
+          '<span class="muted" style="font-size:12px;">' + esc(entry.time) + '</span>' +
+        '</div>' +
+        '<div style="font-weight:700;font-size:14.5px;">' + esc(prod ? prod.name : entry.name) + '</div>' +
+        '<div class="muted" style="font-size:12.5px;">Barcode <span class="mono">' + esc(entry.barcode) + '</span> · Truck Qty: <strong style="color:var(--ink);">' + liveQty + '</strong></div>' +
+        '<div class="log-actions">' +
+          '<button type="button" class="mini-btn" data-act="dec">-1</button>' +
+          '<button type="button" class="mini-btn" data-act="inc">+1</button>' +
+          '<button type="button" class="mini-btn danger" data-act="undo">' + (entry.undone ? "Restored" : "Undo") + '</button>' +
+          '<button type="button" class="mini-btn" data-act="edit">Edit</button>' +
+        '</div>';
+
+      var decBtn = row.querySelector('[data-act="dec"]');
+      var incBtn = row.querySelector('[data-act="inc"]');
+      var undoBtn = row.querySelector('[data-act="undo"]');
+      var editBtn = row.querySelector('[data-act="edit"]');
+
+      if (entry.undone) {
+        decBtn.disabled = true;
+        incBtn.disabled = true;
+        undoBtn.disabled = true;
+      }
+
+      decBtn.addEventListener("click", function () {
+        if (!prod || entry.undone) return;
+        if (prod.truck_qty > 0) {
+          prod.truck_qty--;
+          entry.delta = Math.max(0, entry.delta - 1);
+          entry.newQty = prod.truck_qty;
+          state.ingestSession.units = Math.max(0, state.ingestSession.units - 1);
+          state.localEdits++;
+          saveCatalogLocal();
+          refreshCatalogUI();
+          renderIngestSession();
+        }
+      });
+      incBtn.addEventListener("click", function () {
+        if (!prod || entry.undone) return;
+        prod.truck_qty++;
+        entry.delta++;
+        entry.newQty = prod.truck_qty;
+        state.ingestSession.units++;
+        state.localEdits++;
+        saveCatalogLocal();
+        refreshCatalogUI();
+        renderIngestSession();
+      });
+      undoBtn.addEventListener("click", function () {
+        if (!prod || entry.undone) return;
+        prod.truck_qty = Math.max(0, prod.truck_qty - entry.delta);
+        state.ingestSession.units = Math.max(0, state.ingestSession.units - entry.delta);
+        if (entry.action === "matched") state.ingestSession.matched = Math.max(0, state.ingestSession.matched - 1);
+        else if (entry.action === "mapped") state.ingestSession.mapped = Math.max(0, state.ingestSession.mapped - 1);
+        else if (entry.action === "added") state.ingestSession.added = Math.max(0, state.ingestSession.added - 1);
+        entry.undone = true;
+        state.localEdits++;
+        saveCatalogLocal();
+        refreshCatalogUI();
+        renderIngestSession();
+        showToast("Undid +" + entry.delta + " on " + entry.sku);
+      });
+      editBtn.addEventListener("click", function () {
+        if (!prod) return;
+        state.editingSku = prod.cornwell_sku;
+        $("ieSkuBadge").textContent = prod.cornwell_sku;
+        $("ieName").value = prod.name;
+        $("ieWholesale").value = Number(prod.wholesale_cost || 0).toFixed(2);
+        $("ieList").value = Number(prod.list_price || 0).toFixed(2);
+        $("ieQty").value = String(prod.truck_qty || 0);
+        $("ingestEditPanel").classList.remove("hide");
+      });
+
+      list.appendChild(row);
+    });
+  }
+
+  function ingestLookup(code, fromCamera) {
+    var hit = findProductByCode(code);
+    $("scanMsg").classList.add("hide");
+    if (hit) {
+      var p = hit.product;
+      var qty = getBatchQty();
+      p.truck_qty = (Number(p.truck_qty) || 0) + qty;
+      state.localEdits++;
+      state.ingestSession.units += qty;
+      state.ingestSession.matched += 1;
+      saveCatalogLocal();
+      refreshCatalogUI();
+      playBeep(true);
+      triggerLockFlash(code);
+      addIngestLog({
+        id: "ing-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }),
+        action: "matched",
+        sku: p.cornwell_sku,
+        name: p.name,
+        barcode: code,
+        delta: qty,
+        newQty: p.truck_qty,
+        undone: false
+      });
+      $("barcode").value = "";
+      showToast("Loaded +" + qty + " " + p.cornwell_sku + " (Truck Qty: " + p.truck_qty + ")");
+    } else {
+      playBeep(false);
+      openQuickIngest(code);
+    }
+  }
+
   function lookup(code, fromCamera) {
     var c = String(code || "").trim();
     if (!c) return;
     $("barcode").value = c;
     $("searchResults").classList.add("hide");
+    if (state.scanMode === "ingest") {
+      ingestLookup(c, fromCamera);
+      return;
+    }
     var hit = findProductByCode(c);
     var m = $("scanMsg");
     if (hit) {
@@ -820,7 +1175,24 @@
   }
 
   // ---------- Unknown Barcode Flow ----------
+  function populateSelectForElement(selectId, filterText) {
+    var sel = $(selectId);
+    if (!sel) return;
+    var q = String(filterText || "").trim().toLowerCase();
+    sel.innerHTML = "";
+    state.catalog.forEach(function (p, idx) {
+      var hay = (p.cornwell_sku + " " + p.name + " " + p.category).toLowerCase();
+      if (q && hay.indexOf(q) === -1) return;
+      var opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = p.cornwell_sku + " - " + p.name + " (Qty " + p.truck_qty + ")";
+      sel.appendChild(opt);
+    });
+  }
+
   function populateMapSelect(filterText) {
+    populateSelectForElement("mapSelect", filterText);
+    return;
     var sel = $("mapSelect");
     var q = String(filterText || "").trim().toLowerCase();
     sel.innerHTML = "";
@@ -983,6 +1355,7 @@
       { facingMode: "environment" },
       { fps: 12, qrbox: function (w, h) { return { width: Math.floor(w * 0.85), height: Math.floor(Math.min(h * 0.55, 160)) }; }, aspectRatio: 1.45 },
       function (decodedText) {
+        if (state.ingestPaused) return;
         var now = Date.now();
         if (decodedText === lastCode && (now - lastCodeAt) < 1500) return;
         lastCode = decodedText;
@@ -994,6 +1367,7 @@
     ).then(function () {
       scanning = true;
       $("scannerShell").classList.add("active");
+      updateScannerHud();
       $("camBtn").innerHTML = 'Stop Live Scanner<small>Camera is live · scanning continuously</small>';
       $("camBtn").classList.remove("primary");
       m.classList.add("hide");
@@ -1467,9 +1841,150 @@
     $("capDiag").textContent = lines.join("\n");
   }
 
+  // ---------- Ingest / Load Mode Event Listeners ----------
+  $("modeSellBtn").addEventListener("click", function () { setScanMode("sell"); });
+  $("modeIngestBtn").addEventListener("click", function () { setScanMode("ingest"); });
+  Array.prototype.forEach.call(document.querySelectorAll(".qty-chip"), function (btn) {
+    btn.addEventListener("click", function () {
+      var q = btn.getAttribute("data-bqty");
+      $("ingestBatchQty").value = q;
+      Array.prototype.forEach.call(document.querySelectorAll(".qty-chip"), function (x) { x.classList.toggle("on", x === btn); });
+    });
+  });
+  $("ingestBatchQty").addEventListener("input", function () {
+    var v = $("ingestBatchQty").value;
+    Array.prototype.forEach.call(document.querySelectorAll(".qty-chip"), function (x) { x.classList.toggle("on", x.getAttribute("data-bqty") === v); });
+  });
+
+  $("qiTabLink").addEventListener("click", function () { setQuickIngestTab("link"); });
+  $("qiTabNew").addEventListener("click", function () { setQuickIngestTab("new"); });
+  $("qiMapFilter").addEventListener("input", function () { populateSelectForElement("qiMapSelect", $("qiMapFilter").value); });
+
+  $("qiSaveMapBtn").addEventListener("click", function () {
+    var code = state.unknownCode;
+    var idx = parseInt($("qiMapSelect").value, 10);
+    var qty = parseInt($("qiMapQty").value, 10);
+    if (isNaN(qty) || qty < 1) qty = 1;
+    if (!code || isNaN(idx) || !state.catalog[idx]) return;
+    var item = state.catalog[idx];
+    if (!item.scan_barcode) {
+      item.scan_barcode = code;
+    } else {
+      var existing = item.alt_barcodes ? item.alt_barcodes.split(/[,\s;|]+/).filter(Boolean) : [];
+      if (existing.indexOf(code) === -1 && item.scan_barcode !== code) existing.push(code);
+      item.alt_barcodes = existing.join(",");
+    }
+    item.truck_qty = (Number(item.truck_qty) || 0) + qty;
+    state.localEdits++;
+    state.ingestSession.units += qty;
+    state.ingestSession.mapped += 1;
+    saveCatalogLocal();
+    refreshCatalogUI();
+    playBeep(true);
+    addIngestLog({
+      id: "ing-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+      time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }),
+      action: "mapped",
+      sku: item.cornwell_sku,
+      name: item.name,
+      barcode: code,
+      delta: qty,
+      newQty: item.truck_qty,
+      undone: false
+    });
+    showToast("Linked " + code + " -> " + item.cornwell_sku + " (+" + qty + ", Qty " + item.truck_qty + ")");
+    resumeIngestScanning();
+  });
+
+  $("qiSaveNewBtn").addEventListener("click", function () {
+    var code = ($("qiNewBarcode").value || state.unknownCode || "").trim();
+    var sku = ($("qiNewSku").value || "").trim().toUpperCase();
+    var name = ($("qiNewName").value || "").trim();
+    var category = ($("qiNewCategory").value || state.stickyCategory || "Tools").trim();
+    var brand = ($("qiNewBrand").value || "Cornwell").trim();
+    var wholesale = parseFloat($("qiNewWholesale").value) || 0;
+    var list = parseFloat($("qiNewList").value) || 0;
+    var qty = parseInt($("qiNewQty").value, 10);
+    if (isNaN(qty) || qty < 1) qty = 1;
+    if (!sku || !name) { showToast("Enter at least Cornwell SKU and Product Name."); return; }
+    state.stickyCategory = category;
+    var newItem = {
+      cornwell_sku: sku,
+      scan_barcode: code,
+      alt_barcodes: "",
+      name: name,
+      category: category,
+      brand: brand,
+      wholesale_cost: wholesale,
+      list_price: list,
+      truck_qty: qty,
+      notes: "Loaded via Ingest Mode (" + new Date().toLocaleDateString() + ")"
+    };
+    state.catalog.unshift(newItem);
+    state.localEdits++;
+    state.ingestSession.units += qty;
+    state.ingestSession.added += 1;
+    saveCatalogLocal();
+    refreshCatalogUI();
+    playBeep(true);
+    addIngestLog({
+      id: "ing-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+      time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }),
+      action: "added",
+      sku: newItem.cornwell_sku,
+      name: newItem.name,
+      barcode: code || sku,
+      delta: qty,
+      newQty: newItem.truck_qty,
+      undone: false
+    });
+    showToast("Added " + sku + " (+" + qty + " loaded)");
+    resumeIngestScanning();
+  });
+
+  $("qiSkipBtn").addEventListener("click", function () {
+    resumeIngestScanning();
+    showToast("Skipped barcode, scanner resumed");
+  });
+
+  $("ieSaveBtn").addEventListener("click", function () {
+    if (!state.editingSku) return;
+    var prod = state.catalog.find(function (x) { return x.cornwell_sku === state.editingSku; });
+    if (prod) {
+      var nm = ($("ieName").value || "").trim();
+      if (nm) prod.name = nm;
+      prod.wholesale_cost = parseFloat($("ieWholesale").value) || 0;
+      prod.list_price = parseFloat($("ieList").value) || 0;
+      var qv = parseInt($("ieQty").value, 10);
+      if (!isNaN(qv) && qv >= 0) prod.truck_qty = qv;
+      state.localEdits++;
+      saveCatalogLocal();
+      refreshCatalogUI();
+      renderIngestSession();
+      showToast("Updated " + prod.cornwell_sku);
+    }
+    state.editingSku = null;
+    $("ingestEditPanel").classList.add("hide");
+  });
+  $("ieCancelBtn").addEventListener("click", function () {
+    state.editingSku = null;
+    $("ingestEditPanel").classList.add("hide");
+  });
+
+  $("ingestExportXlsxBtn").addEventListener("click", exportCatalogXlsx);
+  $("ingestExportCsvBtn").addEventListener("click", exportCatalogCsv);
+  $("ingestResetLogBtn").addEventListener("click", function () {
+    state.ingestSession = { units: 0, matched: 0, mapped: 0, added: 0, log: [] };
+    renderIngestSession();
+    showToast("Session log cleared (catalog items kept)");
+  });
+
   window.__mtcApp = {
     lookup: lookup,
+    setScanMode: setScanMode,
     getCatalog: function () { return state.catalog; },
+    getIngestSession: function () { return state.ingestSession; },
+    getState: function () { return { scanMode: state.scanMode, ingestPaused: state.ingestPaused, stickyCategory: state.stickyCategory }; },
     exportXlsx: exportCatalogXlsx
   };
 
