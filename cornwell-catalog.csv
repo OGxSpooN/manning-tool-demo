@@ -1,33 +1,33 @@
-cornwell_sku,scan_barcode,alt_barcodes,name,category,brand,wholesale_cost,list_price,truck_qty,notes
-JR72,099575101014,CW-BOX-JR72,3/8 in. Drive 72-Tooth Chrome Ratchet,Ratchets,Cornwell,68.50,114.99,4,Starter demo pricing; core truck seller
-JRF72H,099575101021,,3/8 in. Drive 72-Tooth Long Flex Head Ratchet,Ratchets,Cornwell,92.00,154.99,3,Starter demo pricing; comfort grip handle
-TR72,099575101038,,1/4 in. Drive 72-Tooth Chrome Ratchet,Ratchets,Cornwell,54.00,89.99,5,Starter demo pricing; compact head
-SR72L,099575101045,0799575101044,1/2 in. Drive 72-Tooth Long Handle Ratchet (18 in.),Ratchets,Cornwell,118.00,194.99,2,Starter demo pricing; heavy duty diesel shops
-CS3812M,099575202018,CW-SET-3812M,3/8 in. Drive 12 pc. Metric Deep Impact Socket Set (8-19mm),Sockets,Cornwell,96.00,159.99,4,Starter demo pricing; 6-point Cr-Mo steel
-CS1414M,099575202025,,1/4 in. Drive 14 pc. Metric Shallow Chrome Socket Set (4-15mm),Sockets,Cornwell,74.50,124.99,3,Starter demo pricing; magnetic rail included
-CS1219MI,099575202032,0799575202031,1/2 in. Drive 19 pc. Metric Deep Impact Socket Set (10-28mm),Sockets,Cornwell,168.00,279.99,2,Starter demo pricing; blow-molded case
-CS3810T,099575202049,,3/8 in. Drive 10 pc. Torx Bit Socket Set (T10-T55),Sockets,Cornwell,62.00,104.99,5,Starter demo pricing; S2 steel bits
-CS1215SI,099575202056,,1/2 in. Drive 15 pc. SAE Deep Impact Socket Set (3/8-1-1/4 in.),Sockets,Cornwell,149.00,249.99,2,Starter demo pricing; fleet & ag trucks
-CWM12K,099575303012,CW-WR-12M,12 pc. Metric Combination Wrench Set (8-19mm),Wrenches,Cornwell,145.00,239.99,3,Starter demo pricing; roll pouch included
-CWS11K,099575303029,,11 pc. SAE Combination Wrench Set (3/8-1 in.),Wrenches,Cornwell,158.00,259.99,2,Starter demo pricing; full polish chrome
-CWRM10F,099575303036,0799575303035,10 pc. Metric Flex-Head Ratcheting Wrench Set (10-19mm),Wrenches,Cornwell,172.00,284.99,3,Starter demo pricing; 72-tooth reversible
-CTG38TW100,099575303043,,3/8 in. Drive Digital Flex-Head Torque Wrench (5-100 ft-lbs),Wrenches,Cornwell,215.00,349.99,2,Starter demo pricing; angle & vibration alert
-CTG12TW250,099575303050,,1/2 in. Drive Split-Beam Click Torque Wrench (40-250 ft-lbs),Wrenches,Cornwell,184.00,299.99,2,Starter demo pricing; wheel lug & chassis
-CTG20IW12K,099575404016,"CW-20V-IW12,0799575404014",20V Brushless 1/2 in. High-Torque Impact Wrench Kit,Cordless Power Tools,Cornwell,345.00,549.99,3,Starter demo pricing; includes 2x 5.0Ah batteries & charger
-CTG20IW38K,099575404023,,20V Brushless 3/8 in. Stubby Impact Wrench Kit,Cordless Power Tools,Cornwell,248.00,399.99,3,Starter demo pricing; compact under-hood access
-CTG20ER38,099575404030,,20V 3/8 in. Extended Reach Cordless Ratchet (Bare Tool),Cordless Power Tools,Cornwell,154.00,249.99,4,Starter demo pricing; uses Cornwell 20V battery
-CTG20DR12K,099575404047,,20V Brushless 1/2 in. Hammer Drill/Driver Kit,Cordless Power Tools,Cornwell,229.00,369.99,2,Starter demo pricing; all-metal chuck
-CAT6234,099575505010,BP-CAT6234,Blue Power 1/2 in. Stubby Composite Air Impact Wrench,Air Tools,Blue Power,142.00,229.99,4,Starter demo pricing; 650 ft-lbs breakaway
-CAT4150AH,099575505027,,Blue Power Long Barrel Air Hammer Kit with 4 Chisels,Air Tools,Blue Power,112.00,184.99,3,Starter demo pricing; quick-change retainer
-CTGOBDPRO,099575606014,CW-DIAG-PRO,Cornwell Pro Bi-Directional Diagnostic Scan Tool Tablet,Diagnostics,Cornwell,890.00,1399.99,1,"Starter demo pricing; 10 in. touchscreen, CAN-FD/DoIP"
-CTGMM850,099575606021,,True-RMS Automotive Digital Multimeter with Temp Probe,Diagnostics,Blue Power,98.00,164.99,3,Starter demo pricing; CAT III 1000V
-CTGPP4,099575606038,,12V/24V Circuit Tester & Power Probe Kit,Diagnostics,Vendor Partner,128.00,209.99,4,Starter demo pricing; 20 ft lead with case
-CTGBAT600,099575606045,,Digital 12V Battery & Charging System Analyzer,Diagnostics,Blue Power,136.00,219.99,2,Starter demo pricing; AGM/EFB/standard test
-CPB4S,099575707018,CW-PRY-4PC,4 pc. Curved Pry Bar Set with Strike Caps (12-36 in.),Pry Bars,Cornwell,84.00,139.99,5,Starter demo pricing; USA forged blade
-CPB58INDEX,099575707025,,16 in. Push-Button Indexing Head Pry Bar,Pry Bars,Cornwell,48.00,79.99,4,Starter demo pricing; 180-degree locking head
-CPB36L,099575707032,,36 in. Heavy-Duty Straight Pry Bar with Strike Cap,Pry Bars,Cornwell,56.00,94.99,3,Starter demo pricing; alignment & suspension
-CPL5S,099575808012,CW-PLR-5PC,5 pc. Cushion-Grip Pliers & Cutter Master Set,Pliers,Cornwell,108.00,179.99,4,"Starter demo pricing; needle nose, slip joint, cutters"
-CPL10TJ,099575808029,,10 in. Push-Button Tongue & Groove Water Pump Pliers,Pliers,Cornwell,34.50,58.99,6,Starter demo pricing; hardened V-jaw teeth
-CPL7DC,099575808036,,7 in. High-Leverage Diagonal Cutting Pliers,Pliers,Cornwell,29.00,49.99,6,Starter demo pricing; induction-hardened edges
-CTBMM800BK,099575909016,CW-CART-800BK,40 in. 6-Drawer Heavy-Duty Mobile Service Cart (Gloss Black),Tool Storage,Cornwell,895.00,1449.99,1,"Starter demo pricing; flip-top lid, locking casters"
-CTB7700RD,099575909023,,72 in. 16-Drawer Platinum Series Roll Cabinet (Cornwell Red),Tool Storage,Cornwell,3950.00,6299.99,1,Starter demo pricing; special order or truck display
+cornwell_sku,scan_barcode,alt_barcodes,name,category,brand,wholesale_price,suggested_retail_price,truck_qty,storage_qty,hold_qty,destination,location,notes
+JR72,099575101014,CW-BOX-JR72,3/8 in. Drive 72-Tooth Chrome Ratchet,Ratchets,Cornwell,68.50,114.99,4,6,0,Truck,Truck Shelf A1,Starter demo pricing; core truck seller
+JRF72H,099575101021,,3/8 in. Drive 72-Tooth Long Flex Head Ratchet,Ratchets,Cornwell,92.00,154.99,3,4,0,Truck,Truck Shelf A1,Starter demo pricing; comfort grip handle
+TR72,099575101038,,1/4 in. Drive 72-Tooth Chrome Ratchet,Ratchets,Cornwell,54.00,89.99,5,5,0,Truck,Truck Shelf A1,Starter demo pricing; compact head
+SR72L,099575101045,0799575101044,1/2 in. Drive 72-Tooth Long Handle Ratchet (18 in.),Ratchets,Cornwell,118.00,194.99,2,3,0,Storage,Storage Rack A2,Starter demo pricing; heavy duty diesel shops
+CS3812M,099575202018,CW-SET-3812M,3/8 in. Drive 12 pc. Metric Deep Impact Socket Set (8-19mm),Sockets,Cornwell,96.00,159.99,4,5,0,Truck,Truck Shelf A2,Starter demo pricing; 6-point Cr-Mo steel
+CS1414M,099575202025,,1/4 in. Drive 14 pc. Metric Shallow Chrome Socket Set (4-15mm),Sockets,Cornwell,74.50,124.99,3,4,0,Truck,Truck Shelf A2,Starter demo pricing; magnetic rail included
+CS1219MI,099575202032,0799575202031,1/2 in. Drive 19 pc. Metric Deep Impact Socket Set (10-28mm),Sockets,Cornwell,168.00,279.99,2,3,0,Truck,Truck Shelf A3,Starter demo pricing; blow-molded case
+CS3810T,099575202049,,3/8 in. Drive 10 pc. Torx Bit Socket Set (T10-T55),Sockets,Cornwell,62.00,104.99,5,4,0,Truck,Truck Drawer 2,Starter demo pricing; S2 steel bits
+CS1215SI,099575202056,,1/2 in. Drive 15 pc. SAE Deep Impact Socket Set (3/8-1-1/4 in.),Sockets,Cornwell,149.00,249.99,1,4,0,Storage,Storage Rack B1,Starter demo pricing; fleet & ag trucks
+CWM12K,099575303012,CW-WR-12M,12 pc. Metric Combination Wrench Set (8-19mm),Wrenches,Cornwell,145.00,239.99,3,3,0,Truck,Truck Wall B1,Starter demo pricing; roll pouch included
+CWS11K,099575303029,,11 pc. SAE Combination Wrench Set (3/8-1 in.),Wrenches,Cornwell,158.00,259.99,2,2,0,Truck,Truck Wall B1,Starter demo pricing; full polish chrome
+CWRM10F,099575303036,0799575303035,10 pc. Metric Flex-Head Ratcheting Wrench Set (10-19mm),Wrenches,Cornwell,172.00,284.99,3,3,0,Truck,Truck Wall B2,Starter demo pricing; 72-tooth reversible
+CTG38TW100,099575303043,,3/8 in. Drive Digital Flex-Head Torque Wrench (5-100 ft-lbs),Wrenches,Cornwell,215.00,349.99,2,2,1,Customer Hold,Hold Shelf,Starter demo pricing; angle & vibration alert
+CTG12TW250,099575303050,,1/2 in. Drive Split-Beam Click Torque Wrench (40-250 ft-lbs),Wrenches,Cornwell,184.00,299.99,2,2,0,Truck,Truck Wall B2,Starter demo pricing; wheel lug & chassis
+CTG20IW12K,099575404016,"CW-20V-IW12,0799575404014",20V Brushless 1/2 in. High-Torque Impact Wrench Kit,Cordless Power Tools,Cornwell,345.00,549.99,3,3,0,Truck,Truck Power Wall 1,Starter demo pricing; includes 2x 5.0Ah batteries & charger
+CTG20IW38K,099575404023,,20V Brushless 3/8 in. Stubby Impact Wrench Kit,Cordless Power Tools,Cornwell,248.00,399.99,3,2,0,Truck,Truck Power Wall 1,Starter demo pricing; compact under-hood access
+CTG20ER38,099575404030,,20V 3/8 in. Extended Reach Cordless Ratchet (Bare Tool),Cordless Power Tools,Cornwell,154.00,249.99,4,2,0,Truck,Truck Power Wall 2,Starter demo pricing; uses Cornwell 20V battery
+CTG20DR12K,099575404047,,20V Brushless 1/2 in. Hammer Drill/Driver Kit,Cordless Power Tools,Cornwell,229.00,369.99,1,3,0,Storage,Storage Rack C1,Starter demo pricing; all-metal chuck
+CAT6234,099575505010,BP-CAT6234,Blue Power 1/2 in. Stubby Composite Air Impact Wrench,Air Tools,Blue Power,142.00,229.99,4,3,0,Truck,Truck Power Wall 2,Starter demo pricing; 650 ft-lbs breakaway
+CAT4150AH,099575505027,,Blue Power Long Barrel Air Hammer Kit with 4 Chisels,Air Tools,Blue Power,112.00,184.99,3,2,0,Truck,Truck Lower Bay 1,Starter demo pricing; quick-change retainer
+CTGOBDPRO,099575606014,CW-DIAG-PRO,Cornwell Pro Bi-Directional Diagnostic Scan Tool Tablet,Diagnostics,Cornwell,890.00,1399.99,1,1,0,Truck,Truck Diag Cabinet,"Starter demo pricing; 10 in. touchscreen, CAN-FD/DoIP"
+CTGMM850,099575606021,,True-RMS Automotive Digital Multimeter with Temp Probe,Diagnostics,Blue Power,98.00,164.99,3,2,0,Truck,Truck Diag Cabinet,Starter demo pricing; CAT III 1000V
+CTGPP4,099575606038,,12V/24V Circuit Tester & Power Probe Kit,Diagnostics,Vendor Partner,128.00,209.99,4,3,0,Truck,Truck Diag Cabinet,Starter demo pricing; 20 ft lead with case
+CTGBAT600,099575606045,,Digital 12V Battery & Charging System Analyzer,Diagnostics,Blue Power,136.00,219.99,2,2,0,Storage,Storage Rack C2,Starter demo pricing; AGM/EFB/standard test
+CPB4S,099575707018,CW-PRY-4PC,4 pc. Curved Pry Bar Set with Strike Caps (12-36 in.),Pry Bars,Cornwell,84.00,139.99,5,4,0,Truck,Truck Drawer 3,Starter demo pricing; USA forged blade
+CPB58INDEX,099575707025,,16 in. Push-Button Indexing Head Pry Bar,Pry Bars,Cornwell,48.00,79.99,4,3,0,Truck,Truck Drawer 3,Starter demo pricing; 180-degree locking head
+CPB36L,099575707032,,36 in. Heavy-Duty Straight Pry Bar with Strike Cap,Pry Bars,Cornwell,56.00,94.99,2,4,0,Storage,Storage Rack B2,Starter demo pricing; alignment & suspension
+CPL5S,099575808012,CW-PLR-5PC,5 pc. Cushion-Grip Pliers & Cutter Master Set,Pliers,Cornwell,108.00,179.99,4,4,0,Truck,Truck Drawer 1,"Starter demo pricing; needle nose, slip joint, cutters"
+CPL10TJ,099575808029,,10 in. Push-Button Tongue & Groove Water Pump Pliers,Pliers,Cornwell,34.50,58.99,6,6,0,Truck,Truck Drawer 1,Starter demo pricing; hardened V-jaw teeth
+CPL7DC,099575808036,,7 in. High-Leverage Diagonal Cutting Pliers,Pliers,Cornwell,29.00,49.99,6,5,0,Truck,Truck Drawer 1,Starter demo pricing; induction-hardened edges
+CTBMM800BK,099575909016,CW-CART-800BK,40 in. 6-Drawer Heavy-Duty Mobile Service Cart (Gloss Black),Tool Storage,Cornwell,895.00,1449.99,1,2,0,Truck,Truck Floor Display,"Starter demo pricing; flip-top lid, locking casters"
+CTB7700RD,099575909023,,72 in. 16-Drawer Platinum Series Roll Cabinet (Cornwell Red),Tool Storage,Cornwell,3950.00,6299.99,0,1,0,Storage,Storage Bay D1,Starter demo pricing; special order or warehouse stock

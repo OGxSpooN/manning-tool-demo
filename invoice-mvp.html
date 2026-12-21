@@ -85,6 +85,12 @@
   .ingest-banner-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .badge.ingest { background: #1D4ED8; border-color: #60A5FA; color: #DBEAFE; }
   .badge.paused { background: #78350F; border-color: var(--amber); color: #FDE68A; }
+  .placement-grid { display: flex; flex-direction: column; gap: 7px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .chip-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .place-chip { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); color: var(--ink); font-weight: 600; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .place-chip.on { background: var(--blue); border-color: #60A5FA; color: #fff; }
+  .badge.dest { background: #1E3A8A; border-color: #60A5FA; color: #DBEAFE; }
+  .badge.loc { background: #1F2937; border-color: #4B5563; color: #E5E7EB; }
   .qty-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .qty-chip { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
   .qty-chip.on { background: var(--amber); border-color: var(--amber); color: #1B1F24; }
@@ -122,7 +128,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="demo">STARTER DEMO DATA: shops, Cornwell SKUs, barcodes, wholesale costs, and MSRP are sample data for MVP testing.</div>
+  <div class="demo">STARTER DEMO DATA: shops, Cornwell SKUs, barcodes, Wholesale Prices, and Suggested Retail Prices are sample data for MVP testing.</div>
   <div class="brand-row">
     <div class="brand"><div class="bar"></div><div><h1>Manning Tool Company</h1><small>Cornwell Tools truck route · Live Scan &amp; Voice-to-Invoice MVP</small></div></div>
     <a class="pill-link" href="test-barcodes.html" target="_blank" rel="noopener">Test Barcodes</a>
@@ -175,6 +181,40 @@
         <button type="button" class="qty-chip" data-bqty="5">+5</button>
         <button type="button" class="qty-chip" data-bqty="10">+10</button>
         <input id="ingestBatchQty" type="number" min="1" value="1" style="width:76px;min-height:34px;padding:4px 8px;font-size:14px;" aria-label="Batch receive quantity">
+      </div>
+      <div class="placement-grid">
+        <div class="row">
+          <div>
+            <div class="lbl" style="margin-top:0;">From (Source)</div>
+            <select id="ingestFrom" style="min-height:40px;font-size:14px;padding:6px 10px;">
+              <option value="Out of Box" selected>Out of Box (Shipment)</option>
+              <option value="Storage">Storage</option>
+              <option value="Truck">Truck</option>
+              <option value="Customer Return">Customer Return</option>
+            </select>
+          </div>
+          <div>
+            <div class="lbl" style="margin-top:0;">Destination</div>
+            <input id="ingestDest" value="Truck" placeholder="Truck, Storage, Hold..." style="min-height:40px;font-size:14px;padding:6px 10px;" autocomplete="off">
+          </div>
+        </div>
+        <div class="chip-row">
+          <span class="lbl" style="margin:0;">Dest:</span>
+          <button type="button" class="place-chip dest-chip on" data-dest="Truck">Truck</button>
+          <button type="button" class="place-chip dest-chip" data-dest="Storage">Storage</button>
+          <button type="button" class="place-chip dest-chip" data-dest="Customer Hold">Customer Hold</button>
+        </div>
+        <div>
+          <div class="lbl" style="margin-top:0;">Location (sticky across scans)</div>
+          <input id="ingestLocation" value="Truck Shelf A1" placeholder="e.g. Truck Shelf A1, Storage Rack B1, Hold Shelf" style="min-height:40px;font-size:14px;padding:6px 10px;" autocomplete="off">
+        </div>
+        <div class="chip-row">
+          <span class="lbl" style="margin:0;">Quick loc:</span>
+          <button type="button" class="place-chip loc-chip" data-loc="Truck Shelf A1">Truck Shelf A1</button>
+          <button type="button" class="place-chip loc-chip" data-loc="Truck Drawer 3">Truck Drawer 3</button>
+          <button type="button" class="place-chip loc-chip" data-loc="Storage Rack B1">Storage Rack B1</button>
+          <button type="button" class="place-chip loc-chip" data-loc="Hold Shelf">Hold Shelf</button>
+        </div>
       </div>
     </div>
     <div class="muted" id="catBanner">Loading Cornwell catalog...</div>
@@ -237,8 +277,8 @@
           <input id="newQty" placeholder="Truck qty" inputmode="numeric" value="1">
         </div>
         <div class="row">
-          <input id="newWholesale" placeholder="Wholesale cost ($)" inputmode="decimal" autocomplete="off">
-          <input id="newList" placeholder="MSRP / List ($)" inputmode="decimal" autocomplete="off">
+          <input id="newWholesale" placeholder="Wholesale Price ($)" inputmode="decimal" autocomplete="off">
+          <input id="newList" placeholder="Suggested Retail Price ($)" inputmode="decimal" autocomplete="off">
         </div>
         <button class="big good" id="saveNewProdBtn">Save New Product &amp; Open<small>Adds to catalog, saves locally, and includes in Excel exports</small></button>
       </div>
@@ -264,6 +304,14 @@
             <div class="lbl">Qty Received</div>
             <input id="qiMapQty" type="number" min="1" value="1" inputmode="numeric">
           </div>
+          <div>
+            <div class="lbl">Destination</div>
+            <input id="qiMapDest" value="Truck" autocomplete="off">
+          </div>
+        </div>
+        <div>
+          <div class="lbl">Location</div>
+          <input id="qiMapLoc" value="Truck Shelf A1" placeholder="e.g. Truck Shelf A1, Storage Rack B1" autocomplete="off">
         </div>
         <button type="button" class="big amber" id="qiSaveMapBtn">Link &amp; Scan Next<small>Links barcode to SKU, adds qty to truck stock, resumes camera</small></button>
       </div>
@@ -280,8 +328,12 @@
           <input id="qiNewQty" type="number" min="1" value="1" placeholder="Qty Received" inputmode="numeric">
         </div>
         <div class="row">
-          <input id="qiNewWholesale" placeholder="Wholesale cost ($)" inputmode="decimal" autocomplete="off">
-          <input id="qiNewList" placeholder="MSRP / List ($)" inputmode="decimal" autocomplete="off">
+          <div><div class="lbl">Wholesale Price ($)</div><input id="qiNewWholesale" placeholder="0.00" inputmode="decimal" autocomplete="off"></div>
+          <div><div class="lbl">Suggested Retail Price ($)</div><input id="qiNewList" placeholder="0.00" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <div class="row">
+          <div><div class="lbl">Destination</div><input id="qiNewDest" value="Truck" autocomplete="off"></div>
+          <div><div class="lbl">Location</div><input id="qiNewLoc" value="Truck Shelf A1" autocomplete="off"></div>
         </div>
         <button type="button" class="big good" id="qiSaveNewBtn">Save &amp; Scan Next<small>Adds new Cornwell tool, updates stock, resumes camera</small></button>
       </div>
@@ -297,9 +349,16 @@
       </div>
       <input id="ieName" placeholder="Product name">
       <div class="row">
-        <div><div class="lbl">Wholesale ($)</div><input id="ieWholesale" inputmode="decimal"></div>
-        <div><div class="lbl">MSRP ($)</div><input id="ieList" inputmode="decimal"></div>
+        <div><div class="lbl">Wholesale Price ($)</div><input id="ieWholesale" inputmode="decimal"></div>
+        <div><div class="lbl">Suggested Retail Price ($)</div><input id="ieList" inputmode="decimal"></div>
+      </div>
+      <div class="row">
         <div><div class="lbl">Truck Qty</div><input id="ieQty" type="number" min="0" inputmode="numeric"></div>
+        <div><div class="lbl">Storage Qty</div><input id="ieStorageQty" type="number" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><div class="lbl">Destination</div><input id="ieDest" placeholder="Truck / Storage / Hold"></div>
+        <div><div class="lbl">Location</div><input id="ieLoc" placeholder="Shelf / Rack"></div>
       </div>
       <div class="row">
         <button type="button" class="big good" id="ieSaveBtn">Save Changes</button>
@@ -409,6 +468,7 @@
     <div class="panel">
       <div class="lbl">Browse &amp; search catalog</div>
       <input id="catSearch" placeholder="Filter by Cornwell SKU, barcode, or product name..." autocomplete="off">
+      <div class="cat-pills" id="destPills"></div>
       <div class="cat-pills" id="catPills"></div>
       <div id="catList" style="display:flex;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto;"></div>
     </div>
@@ -435,9 +495,9 @@
 
   var DEFAULT_CATALOG_URL = "cornwell-catalog.csv";
   var SPOT_KEY = "mtc_demo_saved_spots_v1";
-  var CAT_KEY = "mtc_cornwell_catalog_v2";
+  var CAT_KEY = "mtc_cornwell_catalog_v3";
   var URL_KEY = "mtc_cornwell_sheet_url_v2";
-  var META_KEY = "mtc_cornwell_catalog_meta_v2";
+  var META_KEY = "mtc_cornwell_catalog_meta_v3";
   var MATCH_M = 150;
 
   var SAMPLE_SHOPS = [
@@ -447,12 +507,12 @@
   ];
 
   var FALLBACK_CATALOG = [
-    { cornwell_sku: "JR72", scan_barcode: "099575101014", alt_barcodes: "CW-BOX-JR72", name: "3/8 in. Drive 72-Tooth Chrome Ratchet", category: "Ratchets", brand: "Cornwell", wholesale_cost: 68.5, list_price: 114.99, truck_qty: 4, notes: "Starter demo pricing; core truck seller" },
-    { cornwell_sku: "CTG20IW12K", scan_barcode: "099575404016", alt_barcodes: "CW-20V-IW12,0799575404014", name: "20V Brushless 1/2 in. High-Torque Impact Wrench Kit", category: "Cordless Power Tools", brand: "Cornwell", wholesale_cost: 345.0, list_price: 549.99, truck_qty: 3, notes: "Starter demo pricing; includes 2x 5.0Ah batteries & charger" },
-    { cornwell_sku: "CS3812M", scan_barcode: "099575202018", alt_barcodes: "CW-SET-3812M", name: "3/8 in. Drive 12 pc. Metric Deep Impact Socket Set (8-19mm)", category: "Sockets", brand: "Cornwell", wholesale_cost: 96.0, list_price: 159.99, truck_qty: 4, notes: "Starter demo pricing; 6-point Cr-Mo steel" },
-    { cornwell_sku: "CWM12K", scan_barcode: "099575303012", alt_barcodes: "CW-WR-12M", name: "12 pc. Metric Combination Wrench Set (8-19mm)", category: "Wrenches", brand: "Cornwell", wholesale_cost: 145.0, list_price: 239.99, truck_qty: 3, notes: "Starter demo pricing; roll pouch included" },
-    { cornwell_sku: "CTGOBDPRO", scan_barcode: "099575606014", alt_barcodes: "CW-DIAG-PRO", name: "Cornwell Pro Bi-Directional Diagnostic Scan Tool Tablet", category: "Diagnostics", brand: "Cornwell", wholesale_cost: 890.0, list_price: 1399.99, truck_qty: 1, notes: "Starter demo pricing; 10 in. touchscreen, CAN-FD/DoIP" },
-    { cornwell_sku: "CAT6234", scan_barcode: "099575505010", alt_barcodes: "BP-CAT6234", name: "Blue Power 1/2 in. Stubby Composite Air Impact Wrench", category: "Air Tools", brand: "Blue Power", wholesale_cost: 142.0, list_price: 229.99, truck_qty: 4, notes: "Starter demo pricing; 650 ft-lbs breakaway" }
+    { cornwell_sku: "JR72", scan_barcode: "099575101014", alt_barcodes: "CW-BOX-JR72", name: "3/8 in. Drive 72-Tooth Chrome Ratchet", category: "Ratchets", brand: "Cornwell", wholesale_price: 68.5, suggested_retail_price: 114.99, truck_qty: 4, storage_qty: 6, hold_qty: 0, destination: "Truck", location: "Truck Shelf A1", notes: "Starter demo pricing; core truck seller" },
+    { cornwell_sku: "CTG20IW12K", scan_barcode: "099575404016", alt_barcodes: "CW-20V-IW12,0799575404014", name: "20V Brushless 1/2 in. High-Torque Impact Wrench Kit", category: "Cordless Power Tools", brand: "Cornwell", wholesale_price: 345.0, suggested_retail_price: 549.99, truck_qty: 3, storage_qty: 3, hold_qty: 0, destination: "Truck", location: "Truck Power Wall 1", notes: "Starter demo pricing; includes 2x 5.0Ah batteries & charger" },
+    { cornwell_sku: "CS3812M", scan_barcode: "099575202018", alt_barcodes: "CW-SET-3812M", name: "3/8 in. Drive 12 pc. Metric Deep Impact Socket Set (8-19mm)", category: "Sockets", brand: "Cornwell", wholesale_price: 96.0, suggested_retail_price: 159.99, truck_qty: 4, storage_qty: 5, hold_qty: 0, destination: "Truck", location: "Truck Shelf A2", notes: "Starter demo pricing; 6-point Cr-Mo steel" },
+    { cornwell_sku: "CWM12K", scan_barcode: "099575303012", alt_barcodes: "CW-WR-12M", name: "12 pc. Metric Combination Wrench Set (8-19mm)", category: "Wrenches", brand: "Cornwell", wholesale_price: 145.0, suggested_retail_price: 239.99, truck_qty: 3, storage_qty: 3, hold_qty: 0, destination: "Truck", location: "Truck Wall B1", notes: "Starter demo pricing; roll pouch included" },
+    { cornwell_sku: "CTGOBDPRO", scan_barcode: "099575606014", alt_barcodes: "CW-DIAG-PRO", name: "Cornwell Pro Bi-Directional Diagnostic Scan Tool Tablet", category: "Diagnostics", brand: "Cornwell", wholesale_price: 890.0, suggested_retail_price: 1399.99, truck_qty: 1, storage_qty: 1, hold_qty: 0, destination: "Truck", location: "Truck Diag Cabinet", notes: "Starter demo pricing; 10 in. touchscreen, CAN-FD/DoIP" },
+    { cornwell_sku: "CAT6234", scan_barcode: "099575505010", alt_barcodes: "BP-CAT6234", name: "Blue Power 1/2 in. Stubby Composite Air Impact Wrench", category: "Air Tools", brand: "Blue Power", wholesale_price: 142.0, suggested_retail_price: 229.99, truck_qty: 4, storage_qty: 3, hold_qty: 0, destination: "Truck", location: "Truck Power Wall 2", notes: "Starter demo pricing; 650 ft-lbs breakaway" }
   ];
 
   var state = {
@@ -473,6 +533,7 @@
     catalogSource: "Default cornwell-catalog.csv",
     localEdits: 0,
     activeCategory: "All",
+    activeDest: "All",
     unknownCode: "",
     scanMode: "sell",
     ingestPaused: false,
@@ -567,10 +628,16 @@
       var alt = String(norm.alt_barcodes || norm.alt_barcode || norm.alternate_barcodes || "").trim();
       var name = String(norm.name || norm.product_name || norm.description || "").trim();
       if (!sku && !barcode && !name) return;
-      var wholesale = parseFloat(String(norm.wholesale_cost || norm.wholesale || norm.cost || "0").replace(/[^0-9.-]/g, "")) || 0;
-      var list = parseFloat(String(norm.list_price || norm.msrp || norm.list || norm.price || "0").replace(/[^0-9.-]/g, "")) || 0;
-      var qty = parseInt(String(norm.truck_qty || norm.stock || norm.qty || "0").replace(/[^0-9-]/g, ""), 10);
-      if (isNaN(qty)) qty = 0;
+      var wholesale = parseFloat(String(norm.wholesale_price || norm.wholesale_cost || norm.wholesale || norm.cost || "0").replace(/[^0-9.-]/g, "")) || 0;
+      var retail = parseFloat(String(norm.suggested_retail_price || norm.list_price || norm.msrp || norm.retail_price || norm.list || norm.price || "0").replace(/[^0-9.-]/g, "")) || 0;
+      var tQty = parseInt(String(norm.truck_qty || norm.stock || norm.qty || "0").replace(/[^0-9-]/g, ""), 10);
+      if (isNaN(tQty)) tQty = 0;
+      var sQty = parseInt(String(norm.storage_qty || "0").replace(/[^0-9-]/g, ""), 10);
+      if (isNaN(sQty)) sQty = 0;
+      var hQty = parseInt(String(norm.hold_qty || "0").replace(/[^0-9-]/g, ""), 10);
+      if (isNaN(hQty)) hQty = 0;
+      var dest = String(norm.destination || (tQty > 0 ? "Truck" : (sQty > 0 ? "Storage" : "Truck"))).trim() || "Truck";
+      var loc = String(norm.location || (dest === "Storage" ? "Storage Rack B1" : (dest === "Customer Hold" ? "Hold Shelf" : "Truck Shelf A1"))).trim();
       out.push({
         cornwell_sku: sku || ("SKU-" + (out.length + 1)),
         scan_barcode: barcode,
@@ -578,9 +645,13 @@
         name: name || sku || barcode,
         category: String(norm.category || "Tools").trim() || "Tools",
         brand: String(norm.brand || "Cornwell").trim() || "Cornwell",
-        wholesale_cost: wholesale,
-        list_price: list,
-        truck_qty: qty,
+        wholesale_price: wholesale,
+        suggested_retail_price: retail,
+        truck_qty: tQty,
+        storage_qty: sQty,
+        hold_qty: hQty,
+        destination: dest,
+        location: loc,
         notes: String(norm.notes || "").trim()
       });
     });
@@ -850,6 +921,55 @@
     return null;
   }
 
+  function getPlacement() {
+    var fromVal = ($("ingestFrom") && $("ingestFrom").value) || "Out of Box";
+    var destVal = (($("ingestDest") && $("ingestDest").value) || "Truck").trim() || "Truck";
+    var locVal = (($("ingestLocation") && $("ingestLocation").value) || "").trim();
+    return { from: fromVal, dest: destVal, loc: locVal };
+  }
+
+  function applyPlacementMove(item, fromVal, destVal, locVal, qty) {
+    var prev = {
+      truck_qty: Number(item.truck_qty) || 0,
+      storage_qty: Number(item.storage_qty) || 0,
+      hold_qty: Number(item.hold_qty) || 0,
+      destination: item.destination || "Truck",
+      location: item.location || ""
+    };
+    item.truck_qty = prev.truck_qty;
+    item.storage_qty = prev.storage_qty;
+    item.hold_qty = prev.hold_qty;
+
+    if (fromVal === "Storage") item.storage_qty = Math.max(0, item.storage_qty - qty);
+    else if (fromVal === "Truck") item.truck_qty = Math.max(0, item.truck_qty - qty);
+
+    var dl = String(destVal || "Truck").toLowerCase();
+    if (dl.indexOf("storage") !== -1) item.storage_qty += qty;
+    else if (dl.indexOf("hold") !== -1) item.hold_qty += qty;
+    else item.truck_qty += qty;
+
+    item.destination = destVal || "Truck";
+    if (locVal) item.location = locVal;
+    return prev;
+  }
+
+  function adjustDestBucket(item, fromVal, destVal, step) {
+    var dl = String(destVal || "Truck").toLowerCase();
+    if (step > 0) {
+      if (fromVal === "Storage") item.storage_qty = Math.max(0, (Number(item.storage_qty) || 0) - 1);
+      else if (fromVal === "Truck") item.truck_qty = Math.max(0, (Number(item.truck_qty) || 0) - 1);
+      if (dl.indexOf("storage") !== -1) item.storage_qty = (Number(item.storage_qty) || 0) + 1;
+      else if (dl.indexOf("hold") !== -1) item.hold_qty = (Number(item.hold_qty) || 0) + 1;
+      else item.truck_qty = (Number(item.truck_qty) || 0) + 1;
+    } else if (step < 0) {
+      if (dl.indexOf("storage") !== -1) item.storage_qty = Math.max(0, (Number(item.storage_qty) || 0) - 1);
+      else if (dl.indexOf("hold") !== -1) item.hold_qty = Math.max(0, (Number(item.hold_qty) || 0) - 1);
+      else item.truck_qty = Math.max(0, (Number(item.truck_qty) || 0) - 1);
+      if (fromVal === "Storage") item.storage_qty = (Number(item.storage_qty) || 0) + 1;
+      else if (fromVal === "Truck") item.truck_qty = (Number(item.truck_qty) || 0) + 1;
+    }
+  }
+
   function getBatchQty() {
     var v = parseInt(($("ingestBatchQty") && $("ingestBatchQty").value) || "1", 10);
     return (!isNaN(v) && v > 0) ? v : 1;
@@ -907,7 +1027,10 @@
     $("qiBarcodeBadge").textContent = code;
     $("qiTitle").textContent = 'Barcode "' + code + '" not in catalog yet';
     $("qiMapFilter").value = "";
+    var pl = getPlacement();
     $("qiMapQty").value = String(getBatchQty());
+    $("qiMapDest").value = pl.dest;
+    $("qiMapLoc").value = pl.loc;
     populateSelectForElement("qiMapSelect", "");
     $("qiNewBarcode").value = code;
     $("qiNewSku").value = "";
@@ -917,6 +1040,8 @@
     $("qiNewQty").value = String(getBatchQty());
     $("qiNewWholesale").value = "";
     $("qiNewList").value = "";
+    $("qiNewDest").value = pl.dest;
+    $("qiNewLoc").value = pl.loc;
     setQuickIngestTab("link");
     $("quickIngestPanel").classList.remove("hide");
   }
@@ -949,7 +1074,11 @@
     }
     s.log.forEach(function (entry) {
       var prod = state.catalog.find(function (x) { return x.cornwell_sku === entry.sku; });
-      var liveQty = prod ? prod.truck_qty : entry.newQty;
+      var tQty = prod ? (Number(prod.truck_qty) || 0) : 0;
+      var sQty = prod ? (Number(prod.storage_qty) || 0) : 0;
+      var hQty = prod ? (Number(prod.hold_qty) || 0) : 0;
+      var wp = prod ? Number(prod.wholesale_price || 0) : Number(entry.wholesale_price || 0);
+      var srp = prod ? Number(prod.suggested_retail_price || 0) : Number(entry.suggested_retail_price || 0);
       var row = document.createElement("div");
       row.className = "log-row" + (entry.undone ? " undone" : "");
       var badgeCls = entry.action === "added" ? "live" : (entry.action === "mapped" ? "demo" : "ingest");
@@ -960,7 +1089,12 @@
           '<span class="muted" style="font-size:12px;">' + esc(entry.time) + '</span>' +
         '</div>' +
         '<div style="font-weight:700;font-size:14.5px;">' + esc(prod ? prod.name : entry.name) + '</div>' +
-        '<div class="muted" style="font-size:12.5px;">Barcode <span class="mono">' + esc(entry.barcode) + '</span> · Truck Qty: <strong style="color:var(--ink);">' + liveQty + '</strong></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+          '<span class="badge dest">' + esc(entry.from || "Out of Box") + ' -&gt; ' + esc(entry.dest || "Truck") + '</span>' +
+          (entry.loc ? '<span class="badge loc">' + esc(entry.loc) + '</span>' : '') +
+        '</div>' +
+        '<div class="muted" style="font-size:12.5px;">Wholesale: <strong style="color:var(--ink);">' + money(wp) + '</strong> · Retail: <strong style="color:var(--ink);">' + money(srp) + '</strong></div>' +
+        '<div class="muted" style="font-size:12.5px;">Barcode <span class="mono">' + esc(entry.barcode) + '</span> · Truck: <strong style="color:var(--ink);">' + tQty + '</strong> · Storage: <strong style="color:var(--ink);">' + sQty + '</strong>' + (hQty > 0 ? (' · Hold: <strong style="color:var(--ink);">' + hQty + '</strong>') : '') + '</div>' +
         '<div class="log-actions">' +
           '<button type="button" class="mini-btn" data-act="dec">-1</button>' +
           '<button type="button" class="mini-btn" data-act="inc">+1</button>' +
@@ -980,23 +1114,19 @@
       }
 
       decBtn.addEventListener("click", function () {
-        if (!prod || entry.undone) return;
-        if (prod.truck_qty > 0) {
-          prod.truck_qty--;
-          entry.delta = Math.max(0, entry.delta - 1);
-          entry.newQty = prod.truck_qty;
-          state.ingestSession.units = Math.max(0, state.ingestSession.units - 1);
-          state.localEdits++;
-          saveCatalogLocal();
-          refreshCatalogUI();
-          renderIngestSession();
-        }
+        if (!prod || entry.undone || entry.delta <= 0) return;
+        adjustDestBucket(prod, entry.from, entry.dest, -1);
+        entry.delta = Math.max(0, entry.delta - 1);
+        state.ingestSession.units = Math.max(0, state.ingestSession.units - 1);
+        state.localEdits++;
+        saveCatalogLocal();
+        refreshCatalogUI();
+        renderIngestSession();
       });
       incBtn.addEventListener("click", function () {
         if (!prod || entry.undone) return;
-        prod.truck_qty++;
+        adjustDestBucket(prod, entry.from, entry.dest, 1);
         entry.delta++;
-        entry.newQty = prod.truck_qty;
         state.ingestSession.units++;
         state.localEdits++;
         saveCatalogLocal();
@@ -1005,7 +1135,15 @@
       });
       undoBtn.addEventListener("click", function () {
         if (!prod || entry.undone) return;
-        prod.truck_qty = Math.max(0, prod.truck_qty - entry.delta);
+        if (entry.prev) {
+          prod.truck_qty = entry.prev.truck_qty;
+          prod.storage_qty = entry.prev.storage_qty;
+          prod.hold_qty = entry.prev.hold_qty;
+          prod.destination = entry.prev.destination;
+          prod.location = entry.prev.location;
+        } else {
+          prod.truck_qty = Math.max(0, (Number(prod.truck_qty) || 0) - entry.delta);
+        }
         state.ingestSession.units = Math.max(0, state.ingestSession.units - entry.delta);
         if (entry.action === "matched") state.ingestSession.matched = Math.max(0, state.ingestSession.matched - 1);
         else if (entry.action === "mapped") state.ingestSession.mapped = Math.max(0, state.ingestSession.mapped - 1);
@@ -1015,16 +1153,19 @@
         saveCatalogLocal();
         refreshCatalogUI();
         renderIngestSession();
-        showToast("Undid +" + entry.delta + " on " + entry.sku);
+        showToast("Undid " + entry.from + " -> " + entry.dest + " on " + entry.sku);
       });
       editBtn.addEventListener("click", function () {
         if (!prod) return;
         state.editingSku = prod.cornwell_sku;
         $("ieSkuBadge").textContent = prod.cornwell_sku;
         $("ieName").value = prod.name;
-        $("ieWholesale").value = Number(prod.wholesale_cost || 0).toFixed(2);
-        $("ieList").value = Number(prod.list_price || 0).toFixed(2);
+        $("ieWholesale").value = Number(prod.wholesale_price || 0).toFixed(2);
+        $("ieList").value = Number(prod.suggested_retail_price || 0).toFixed(2);
         $("ieQty").value = String(prod.truck_qty || 0);
+        $("ieStorageQty").value = String(prod.storage_qty || 0);
+        $("ieDest").value = prod.destination || "Truck";
+        $("ieLoc").value = prod.location || "";
         $("ingestEditPanel").classList.remove("hide");
       });
 
@@ -1038,7 +1179,8 @@
     if (hit) {
       var p = hit.product;
       var qty = getBatchQty();
-      p.truck_qty = (Number(p.truck_qty) || 0) + qty;
+      var pl = getPlacement();
+      var prev = applyPlacementMove(p, pl.from, pl.dest, pl.loc, qty);
       state.localEdits++;
       state.ingestSession.units += qty;
       state.ingestSession.matched += 1;
@@ -1053,12 +1195,17 @@
         sku: p.cornwell_sku,
         name: p.name,
         barcode: code,
+        from: pl.from,
+        dest: pl.dest,
+        loc: pl.loc || p.location,
+        wholesale_price: p.wholesale_price,
+        suggested_retail_price: p.suggested_retail_price,
         delta: qty,
-        newQty: p.truck_qty,
+        prev: prev,
         undone: false
       });
       $("barcode").value = "";
-      showToast("Loaded +" + qty + " " + p.cornwell_sku + " (Truck Qty: " + p.truck_qty + ")");
+      showToast("+" + qty + " " + p.cornwell_sku + " -> " + pl.dest + (pl.loc ? (" (" + pl.loc + ")") : "") + " · Whl " + money(p.wholesale_price) + " / Retail " + money(p.suggested_retail_price));
     } else {
       playBeep(false);
       openQuickIngest(code);
@@ -1131,7 +1278,7 @@
       b.className = "big";
       b.style.minHeight = "44px";
       b.style.padding = "8px 12px";
-      b.innerHTML = '<span style="font-size:14.5px;">' + esc(p.cornwell_sku) + ' · ' + esc(p.name) + '</span><small>Barcode ' + esc(p.scan_barcode) + ' · MSRP ' + money(p.list_price) + '</small>';
+      b.innerHTML = '<span style="font-size:14.5px;">' + esc(p.cornwell_sku) + ' · ' + esc(p.name) + '</span><small>Barcode ' + esc(p.scan_barcode) + ' · MSRP ' + money(p.suggested_retail_price) + '</small>';
       b.addEventListener("click", function () { lookup(p.scan_barcode || p.cornwell_sku, false); });
       box.appendChild(b);
     });
@@ -1142,11 +1289,12 @@
     var p = state.product; if (!p) return;
     var el = $("productPanel");
     el.classList.remove("hide");
-    var marginPct = p.list_price > 0 ? (((p.list_price - p.wholesale_cost) / p.list_price) * 100).toFixed(1) : "0.0";
+    var marginDollar = (Number(p.suggested_retail_price) || 0) - (Number(p.wholesale_price) || 0);
+    var marginPct = p.suggested_retail_price > 0 ? ((marginDollar / p.suggested_retail_price) * 100).toFixed(1) : "0.0";
     el.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
         '<span class="badge sku">' + esc(p.cornwell_sku) + '</span>' +
-        '<span class="badge demo">STARTER DEMO PRICING</span>' +
+        '<span class="badge demo">STARTER DEMO DATA</span>' +
       '</div>' +
       '<div style="font-size:17px;font-weight:700;margin-top:2px;">' + esc(p.name) + '</div>' +
       '<div class="muted">Matched via <strong>' + esc(state.matchedVia || p.scan_barcode) + '</strong></div>' +
@@ -1154,22 +1302,23 @@
       '<div class="kv"><span>Primary barcode</span><span class="mono">' + esc(p.scan_barcode || "None") + '</span></div>' +
       (p.alt_barcodes ? '<div class="kv"><span>Alt barcodes</span><span class="mono">' + esc(p.alt_barcodes) + '</span></div>' : '') +
       '<div class="kv"><span>Category / Brand</span><span>' + esc(p.category) + ' · ' + esc(p.brand) + '</span></div>' +
-      '<div class="kv"><span>Private dealer wholesale</span><span>' + (state.hideCost ? "Hidden" : money(p.wholesale_cost) + " DEMO") + '</span></div>' +
-      '<div class="kv"><span>Suggested list (MSRP)</span><span>' + money(p.list_price) + ' DEMO</span></div>' +
-      '<div class="kv"><span>Margin at MSRP</span><span>' + (state.hideCost ? "Hidden" : marginPct + "%") + '</span></div>' +
-      '<div class="kv"><span>Truck stock</span><span>' + p.truck_qty + ' on truck</span></div>' +
+      '<div class="kv"><span>Wholesale Price</span><span>' + (state.hideCost ? "Hidden" : money(p.wholesale_price) + " DEMO") + '</span></div>' +
+      '<div class="kv"><span>Suggested Retail Price</span><span>' + money(p.suggested_retail_price) + ' DEMO</span></div>' +
+      '<div class="kv"><span>Margin at Retail</span><span>' + (state.hideCost ? "Hidden" : money(marginDollar) + " (" + marginPct + "%)") + '</span></div>' +
+      '<div class="kv"><span>Destination / Location</span><span>' + esc(p.destination || "Truck") + (p.location ? (" · " + esc(p.location)) : "") + '</span></div>' +
+      '<div class="kv"><span>Inventory Stock</span><span>Truck: ' + (Number(p.truck_qty) || 0) + ' · Storage: ' + (Number(p.storage_qty) || 0) + ((Number(p.hold_qty) || 0) > 0 ? (' · Hold: ' + p.hold_qty) : '') + '</span></div>' +
       (p.notes ? '<div class="muted">' + esc(p.notes) + '</div>' : '') +
       '<div class="row" style="margin-top:4px;">' +
         '<button class="big primary" id="toPriceBtn">Set Price / Voice<small>Negotiate or speak price</small></button>' +
-        '<button class="big good" id="quickAddBtn">Add to Invoice<small>1-tap at ' + money(p.list_price) + ' MSRP</small></button>' +
+        '<button class="big good" id="quickAddBtn">Add to Invoice<small>1-tap at ' + money(p.suggested_retail_price) + ' Retail</small></button>' +
       '</div>' +
       '<button class="big" id="hideBtn2">' + (state.hideCost ? "Show Wholesale Cost" : "Hide Wholesale (Customer Facing)") + '</button>';
 
     $("toPriceBtn").addEventListener("click", function () { ensureShop(); go(3); });
     $("quickAddBtn").addEventListener("click", function () {
       ensureShop();
-      addLineToInvoice(p, p.list_price);
-      showToast("Added " + p.cornwell_sku + " at " + money(p.list_price) + " to Invoice");
+      addLineToInvoice(p, p.suggested_retail_price);
+      showToast("Added " + p.cornwell_sku + " at " + money(p.suggested_retail_price) + " to Invoice");
     });
     $("hideBtn2").addEventListener("click", function () { state.hideCost = !state.hideCost; renderProduct(); });
   }
@@ -1257,9 +1406,13 @@
       name: name,
       category: category,
       brand: brand,
-      wholesale_cost: wholesale,
-      list_price: list,
+      wholesale_price: wholesale,
+      suggested_retail_price: list,
       truck_qty: qty,
+      storage_qty: 0,
+      hold_qty: 0,
+      destination: "Truck",
+      location: "Truck Shelf A1",
       notes: "Added on truck (" + new Date().toLocaleDateString() + ")"
     };
     state.catalog.unshift(newItem);
@@ -1540,11 +1693,11 @@
     $("priceItem").innerHTML =
       '<div class="kv"><span>Item</span><span>' + esc(p.name) + '</span></div>' +
       '<div class="kv"><span>Cornwell SKU</span><span class="mono">' + esc(p.cornwell_sku) + '</span></div>' +
-      '<div class="kv"><span>Wholesale cost</span><span>' + (state.hideCost ? "Hidden" : money(p.wholesale_cost) + " DEMO") + '</span></div>' +
-      '<div class="kv"><span>Suggested MSRP</span><span>' + money(p.list_price) + ' DEMO</span></div>' +
+      '<div class="kv"><span>Wholesale Price</span><span>' + (state.hideCost ? "Hidden" : money(p.wholesale_price) + " DEMO") + '</span></div>' +
+      '<div class="kv"><span>Suggested Retail Price</span><span>' + money(p.suggested_retail_price) + ' DEMO</span></div>' +
       '<button class="big" id="hideBtn3">' + (state.hideCost ? "Show wholesale" : "Hide wholesale") + '</button>';
     $("hideBtn3").addEventListener("click", function () { state.hideCost = !state.hideCost; renderPriceStep(); renderMargin(); });
-    var good = Math.round(p.wholesale_cost * 1.45), low = Math.round(p.wholesale_cost * 1.08);
+    var good = Math.round(p.wholesale_price * 1.45), low = Math.round(p.wholesale_price * 1.08);
     $("simGood").innerHTML = '"I\'ll sell it to you for $' + good + '"<small>Healthy margin example</small>';
     $("simLow").innerHTML = '"I\'ll do ' + low + '"<small>Low margin example (under 15%)</small>';
     $("simGood").onclick = function () { applySpoken("I'll sell it to you for $" + good); };
@@ -1556,14 +1709,14 @@
   function renderMargin() {
     var p = state.product, price = currentPrice(), el = $("marginPanel");
     if (!p || price === null) { el.classList.add("hide"); return; }
-    var profit = price - p.wholesale_cost, margin = price > 0 ? (profit / price) * 100 : -100;
-    var level = price < p.wholesale_cost ? "bad" : margin < 15 ? "warn" : "good";
+    var profit = price - p.wholesale_price, margin = price > 0 ? (profit / price) * 100 : -100;
+    var level = price < p.wholesale_price ? "bad" : margin < 15 ? "warn" : "good";
     el.className = "panel " + level;
     var html = '<div class="kv"><span>Agreed price</span><span>' + money(price) + '</span></div>';
     if (state.hideCost) html += '<div class="muted">Profit and margin hidden while wholesale is hidden.</div>';
     else {
       html += '<div class="kv"><span>Dealer profit</span><span>' + money(profit) + ' (' + margin.toFixed(1) + '%)</span></div>';
-      if (price < p.wholesale_cost) html += '<div style="color:#FCA5A5;font-weight:700;">Warning: below dealer wholesale cost!</div>';
+      if (price < p.wholesale_price) html += '<div style="color:#FCA5A5;font-weight:700;">Warning: below dealer wholesale cost!</div>';
       else if (margin < 15) html += '<div style="color:#FDE68A;font-weight:700;">Low margin warning (under 15%).</div>';
     }
     html += '<button class="big primary" id="addLineBtn">Add to Invoice &amp; Continue</button>';
@@ -1717,9 +1870,13 @@
         name: p.name,
         category: p.category,
         brand: p.brand,
-        wholesale_cost: Number(p.wholesale_cost || 0),
-        list_price: Number(p.list_price || 0),
+        wholesale_price: Number(p.wholesale_price || 0),
+        suggested_retail_price: Number(p.suggested_retail_price || 0),
         truck_qty: Number(p.truck_qty || 0),
+        storage_qty: Number(p.storage_qty || 0),
+        hold_qty: Number(p.hold_qty || 0),
+        destination: p.destination || "Truck",
+        location: p.location || "",
         notes: p.notes
       };
     });
@@ -1736,12 +1893,14 @@
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function exportCatalogCsv() {
-    var headers = ["cornwell_sku", "scan_barcode", "alt_barcodes", "name", "category", "brand", "wholesale_cost", "list_price", "truck_qty", "notes"];
+    var headers = ["cornwell_sku", "scan_barcode", "alt_barcodes", "name", "category", "brand", "wholesale_price", "suggested_retail_price", "truck_qty", "storage_qty", "hold_qty", "destination", "location", "notes"];
     var lines = [headers.join(",")];
     state.catalog.forEach(function (p) {
       lines.push([
         p.cornwell_sku, p.scan_barcode, p.alt_barcodes, p.name, p.category, p.brand,
-        Number(p.wholesale_cost || 0).toFixed(2), Number(p.list_price || 0).toFixed(2), p.truck_qty, p.notes
+        Number(p.wholesale_price || 0).toFixed(2), Number(p.suggested_retail_price || 0).toFixed(2),
+        Number(p.truck_qty || 0), Number(p.storage_qty || 0), Number(p.hold_qty || 0),
+        p.destination || "Truck", p.location || "", p.notes
       ].map(csvCell).join(","));
     });
     var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -1779,6 +1938,17 @@
   });
 
   function renderCatalogBrowser() {
+    var dests = ["All", "Truck", "Storage", "Customer Hold"];
+    var dPills = $("destPills");
+    dPills.innerHTML = "";
+    dests.forEach(function (d) {
+      var b = document.createElement("button");
+      b.className = "cat-pill" + (state.activeDest === d ? " on" : "");
+      b.textContent = d === "All" ? "All Destinations" : d;
+      b.addEventListener("click", function () { state.activeDest = d; renderCatalogBrowser(); });
+      dPills.appendChild(b);
+    });
+
     var cats = ["All"];
     state.catalog.forEach(function (p) { if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category); });
     if (cats.indexOf(state.activeCategory) === -1) state.activeCategory = "All";
@@ -1794,9 +1964,10 @@
 
     var q = ($("catSearch").value || "").trim().toLowerCase();
     var filtered = state.catalog.filter(function (p) {
+      if (state.activeDest !== "All" && (p.destination || "Truck") !== state.activeDest) return false;
       if (state.activeCategory !== "All" && p.category !== state.activeCategory) return false;
       if (!q) return true;
-      return (p.cornwell_sku + " " + p.scan_barcode + " " + p.alt_barcodes + " " + p.name + " " + p.brand).toLowerCase().indexOf(q) !== -1;
+      return (p.cornwell_sku + " " + p.scan_barcode + " " + p.alt_barcodes + " " + p.name + " " + p.brand + " " + (p.destination || "") + " " + (p.location || "")).toLowerCase().indexOf(q) !== -1;
     });
 
     var list = $("catList");
@@ -1809,9 +1980,10 @@
       var card = document.createElement("div");
       card.className = "cat-card";
       card.innerHTML =
-        '<div class="cat-card-top"><span class="badge sku">' + esc(p.cornwell_sku) + '</span><span class="mono" style="color:var(--sub);">UPC ' + esc(p.scan_barcode || "none") + '</span></div>' +
+        '<div class="cat-card-top"><span class="badge sku">' + esc(p.cornwell_sku) + '</span><span><span class="badge dest">' + esc(p.destination || "Truck") + '</span> ' + (p.location ? '<span class="badge loc">' + esc(p.location) + '</span>' : '') + '</span></div>' +
         '<div style="font-weight:700;font-size:14.5px;">' + esc(p.name) + '</div>' +
-        '<div class="muted">' + esc(p.category) + ' · Wholesale ' + money(p.wholesale_cost) + ' · MSRP ' + money(p.list_price) + ' · Qty ' + p.truck_qty + '</div>';
+        '<div class="muted">Wholesale: <strong style="color:var(--ink);">' + money(p.wholesale_price) + '</strong> · Retail: <strong style="color:var(--ink);">' + money(p.suggested_retail_price) + '</strong></div>' +
+        '<div class="muted">UPC <span class="mono">' + esc(p.scan_barcode || "none") + '</span> · Truck: ' + (Number(p.truck_qty) || 0) + ' · Storage: ' + (Number(p.storage_qty) || 0) + ((Number(p.hold_qty) || 0) > 0 ? (' · Hold: ' + p.hold_qty) : '') + '</div>';
       card.addEventListener("click", function () {
         go(2);
         lookup(p.scan_barcode || p.cornwell_sku, false);
@@ -1856,6 +2028,26 @@
     Array.prototype.forEach.call(document.querySelectorAll(".qty-chip"), function (x) { x.classList.toggle("on", x.getAttribute("data-bqty") === v); });
   });
 
+  Array.prototype.forEach.call(document.querySelectorAll(".dest-chip"), function (btn) {
+    btn.addEventListener("click", function () {
+      var d = btn.getAttribute("data-dest");
+      $("ingestDest").value = d;
+      Array.prototype.forEach.call(document.querySelectorAll(".dest-chip"), function (x) { x.classList.toggle("on", x === btn); });
+      if (d === "Storage" && $("ingestLocation").value.indexOf("Truck") === 0) $("ingestLocation").value = "Storage Rack B1";
+      else if (d === "Truck" && $("ingestLocation").value.indexOf("Storage") === 0) $("ingestLocation").value = "Truck Shelf A1";
+      else if (d === "Customer Hold") $("ingestLocation").value = "Hold Shelf";
+    });
+  });
+  $("ingestDest").addEventListener("input", function () {
+    var v = $("ingestDest").value.trim();
+    Array.prototype.forEach.call(document.querySelectorAll(".dest-chip"), function (x) { x.classList.toggle("on", x.getAttribute("data-dest") === v); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".loc-chip"), function (btn) {
+    btn.addEventListener("click", function () {
+      $("ingestLocation").value = btn.getAttribute("data-loc");
+    });
+  });
+
   $("qiTabLink").addEventListener("click", function () { setQuickIngestTab("link"); });
   $("qiTabNew").addEventListener("click", function () { setQuickIngestTab("new"); });
   $("qiMapFilter").addEventListener("input", function () { populateSelectForElement("qiMapSelect", $("qiMapFilter").value); });
@@ -1874,7 +2066,12 @@
       if (existing.indexOf(code) === -1 && item.scan_barcode !== code) existing.push(code);
       item.alt_barcodes = existing.join(",");
     }
-    item.truck_qty = (Number(item.truck_qty) || 0) + qty;
+    var pl = getPlacement();
+    var destVal = ($("qiMapDest").value || pl.dest || "Truck").trim() || "Truck";
+    var locVal = ($("qiMapLoc").value || pl.loc || "").trim();
+    $("ingestDest").value = destVal;
+    $("ingestLocation").value = locVal;
+    var prev = applyPlacementMove(item, pl.from, destVal, locVal, qty);
     state.localEdits++;
     state.ingestSession.units += qty;
     state.ingestSession.mapped += 1;
@@ -1888,11 +2085,16 @@
       sku: item.cornwell_sku,
       name: item.name,
       barcode: code,
+      from: pl.from,
+      dest: destVal,
+      loc: locVal || item.location,
+      wholesale_price: item.wholesale_price,
+      suggested_retail_price: item.suggested_retail_price,
       delta: qty,
-      newQty: item.truck_qty,
+      prev: prev,
       undone: false
     });
-    showToast("Linked " + code + " -> " + item.cornwell_sku + " (+" + qty + ", Qty " + item.truck_qty + ")");
+    showToast("Linked " + code + " -> " + item.cornwell_sku + " (+" + qty + " to " + destVal + ")");
     resumeIngestScanning();
   });
 
@@ -1908,6 +2110,12 @@
     if (isNaN(qty) || qty < 1) qty = 1;
     if (!sku || !name) { showToast("Enter at least Cornwell SKU and Product Name."); return; }
     state.stickyCategory = category;
+    var pl = getPlacement();
+    var destVal = ($("qiNewDest").value || pl.dest || "Truck").trim() || "Truck";
+    var locVal = ($("qiNewLoc").value || pl.loc || "").trim();
+    $("ingestDest").value = destVal;
+    $("ingestLocation").value = locVal;
+    var dl = destVal.toLowerCase();
     var newItem = {
       cornwell_sku: sku,
       scan_barcode: code,
@@ -1915,11 +2123,16 @@
       name: name,
       category: category,
       brand: brand,
-      wholesale_cost: wholesale,
-      list_price: list,
-      truck_qty: qty,
+      wholesale_price: wholesale,
+      suggested_retail_price: list,
+      truck_qty: (dl.indexOf("storage") === -1 && dl.indexOf("hold") === -1) ? qty : 0,
+      storage_qty: dl.indexOf("storage") !== -1 ? qty : 0,
+      hold_qty: dl.indexOf("hold") !== -1 ? qty : 0,
+      destination: destVal,
+      location: locVal,
       notes: "Loaded via Ingest Mode (" + new Date().toLocaleDateString() + ")"
     };
+    var prevEmpty = { truck_qty: 0, storage_qty: 0, hold_qty: 0, destination: destVal, location: locVal };
     state.catalog.unshift(newItem);
     state.localEdits++;
     state.ingestSession.units += qty;
@@ -1934,11 +2147,16 @@
       sku: newItem.cornwell_sku,
       name: newItem.name,
       barcode: code || sku,
+      from: pl.from,
+      dest: destVal,
+      loc: locVal,
+      wholesale_price: wholesale,
+      suggested_retail_price: list,
       delta: qty,
-      newQty: newItem.truck_qty,
+      prev: prevEmpty,
       undone: false
     });
-    showToast("Added " + sku + " (+" + qty + " loaded)");
+    showToast("Added " + sku + " (+" + qty + " -> " + destVal + ")");
     resumeIngestScanning();
   });
 
@@ -1953,10 +2171,15 @@
     if (prod) {
       var nm = ($("ieName").value || "").trim();
       if (nm) prod.name = nm;
-      prod.wholesale_cost = parseFloat($("ieWholesale").value) || 0;
-      prod.list_price = parseFloat($("ieList").value) || 0;
+      prod.wholesale_price = parseFloat($("ieWholesale").value) || 0;
+      prod.suggested_retail_price = parseFloat($("ieList").value) || 0;
       var qv = parseInt($("ieQty").value, 10);
       if (!isNaN(qv) && qv >= 0) prod.truck_qty = qv;
+      var sqv = parseInt($("ieStorageQty").value, 10);
+      if (!isNaN(sqv) && sqv >= 0) prod.storage_qty = sqv;
+      var dv = ($("ieDest").value || "").trim();
+      if (dv) prod.destination = dv;
+      prod.location = ($("ieLoc").value || "").trim();
       state.localEdits++;
       saveCatalogLocal();
       refreshCatalogUI();
