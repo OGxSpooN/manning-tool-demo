@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Manning Tool Company: prototype demos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231f4e79%22/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">Manning Tool Company prototype demos</span>
+  <nav><a href="./">App</a><a href="prototypes.html" aria-current="page">All demos</a><a href="payments.html">Payments</a><a href="accounts.html">Accounts</a><a href="inventory.html">Inventory</a></nav>
+</header>
+<main>
+  <span class="sample">Sample data only</span>
+  <h1>Manning Tool Company: prototype demos</h1>
+  <p class="summary">Three rough, clickable prototypes built from what Brandon mentioned about his tool route. Tap one to try it. Everything on these pages is made-up sample data, and nothing is saved or sent anywhere.</p>
+  <div class="cards">
+    <section class="card">
+      <h2>1. Declined Payment Follow-up</h2>
+      <p><strong>What it does:</strong> Catches declined weekly card payments, queues friendly reminders that escalate from day 0 to day 7, and puts only the tough accounts in a "Needs Brandon" queue.</p>
+      <p><strong>What a real version would need:</strong> His IBN data, alerts from the payment processor when a card is declined, a texting service with customer consent, and his OK on the wording.</p>
+      <a class="btn" href="payments.html">Open the payments demo</a>
+    </section>
+    <section class="card">
+      <h2>2. Account Upkeep Dashboard</h2>
+      <p><strong>What it does:</strong> Scores customer accounts, flags expired cards, duplicates, customers who changed shops and stale accounts, suggests a fix for each, and builds tomorrow's stop list.</p>
+      <p><strong>What a real version would need:</strong> His IBN data synced weekly and his own rules for what counts as stale.</p>
+      <a class="btn" href="accounts.html">Open the accounts demo</a>
+    </section>
+    <section class="card">
+      <h2>3. Low-Stock Alerts and Reorder Suggestions</h2>
+      <p><strong>What it does:</strong> Flags items that are out, low or slow-moving, suggests reorder amounts based on an adjustable target of weeks of stock to keep, and builds a draft order he can export.</p>
+      <p><strong>What a real version would need:</strong> His IBN sales and inventory data, Cornwell's order cutoffs and lead times, and his own minimum and maximum stock levels.</p>
+      <a class="btn" href="inventory.html">Open the inventory demo</a>
+    </section>
+  </div>
+</main>
+<footer><span>Prototype by Third Hand Consulting · Veteran-owned</span><span class="sample">Sample data only</span></footer>
+</body>
+</html>
