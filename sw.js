@@ -1,4 +1,4 @@
-const CACHE = "mtc-pwa-v2";
+const CACHE = "mtc-pwa-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -15,7 +15,16 @@ const ASSETS = [
   "./js/db.js",
   "./js/backup.js",
   "./js/scan.js",
+  "./js/geo.js",
+  "./js/merge-catalog.js",
+  "./js/backend.js",
+  "./js/zones.js",
+  "./js/orders-ui.js",
   "./vendor/html5-qrcode.min.js",
+  "./vendor/leaflet/leaflet.js",
+  "./vendor/leaflet/leaflet.css",
+  "./vendor/geoman/leaflet-geoman.min.js",
+  "./vendor/geoman/leaflet-geoman.css",
   "./vendor/xlsx.full.min.js",
   "./cornwell-catalog.csv",
   "./cornwell-catalog.xlsx",

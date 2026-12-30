@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS = {
   receiptFormat: "standard",
   demoDataLoaded: false,
   catalogSource: "",
+  catalogImportedAt: "",
   stickyCategory: "Ratchets",
   lastShopId: "walkin",
   datacapApiKey: "",

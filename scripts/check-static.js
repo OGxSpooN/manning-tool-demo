@@ -12,6 +12,11 @@ const required = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "cornwell-catalog.csv",
+  "order.html",
+  "data/ecwid-catalog.json",
+  "js/geo.js",
+  "vendor/leaflet/leaflet.js",
+  "vendor/geoman/leaflet-geoman.min.js",
   ".nojekyll",
 ];
 
@@ -26,4 +31,8 @@ if (html.includes('src="/') || html.includes('href="/')) {
   throw new Error("Absolute root paths will break GitHub Pages project hosting.");
 }
 if (!html.includes("manifest.webmanifest")) throw new Error("PWA manifest is not linked.");
+const orderHtml = readFileSync(existsSync("dist/order.html") ? "dist/order.html" : "order.html", "utf8");
+if (orderHtml.includes('src="/') || orderHtml.includes('href="/')) {
+  throw new Error("Absolute root paths in order.html will break GitHub Pages project hosting.");
+}
 console.log("Static GitHub Pages check passed.");

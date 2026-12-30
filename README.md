@@ -1,6 +1,6 @@
 # Manning Tool Company
 
-Production truck-route web app for Brandon Manning's Cornwell Tools route. It runs as an installable PWA, stores data on the phone, and has no monthly software cost.
+Production truck-route web app for Brandon Manning's Cornwell Tools route. It runs as an installable PWA, stores route data on the phone, and can share dealer zones plus online order requests through a small local server.
 
 Live site: [https://ogxspoon.github.io/manning-tool-demo/](https://ogxspoon.github.io/manning-tool-demo/)
 
@@ -10,12 +10,26 @@ Live site: [https://ogxspoon.github.io/manning-tool-demo/](https://ogxspoon.gith
 - Keep sticky scan settings: Sell / Load / Lookup, destination, location, tax, and wholesale visibility
 - Cross-lookup a scannable barcode SKU and a Cornwell custom SKU
 - Import Excel or CSV catalogs, then add, edit, and delete every item
+- Merge the public Cornwell web catalog by SKU without wiping barcodes, wholesale price, inventory, or locations
 - Track wholesale, suggested retail, qty on hand, current location, and destination
 - Detect the current shop by GPS, with a manual stop override
 - Build a customer invoice from a spoken price such as "I'll sell it for you for $85", then print, email, or share it
 - Manage customer accounts and a missed/declined payment queue with one-tap SMS or email drafts
+- Draw dealer territory polygons on a map and review gated online order requests
 - Store a Datacap Reporting API key or merchant ID only. Portal passwords are never requested
 - Work offline, then JSON backup/restore and CSV/Excel export
+
+## Catalog import
+
+The base catalog comes from the public Ecwid store at [https://store53972175.company.site/](https://store53972175.company.site/).
+
+```bash
+npm run import-catalog
+```
+
+The importer respects robots.txt, caches responses under `.cache/ecwid/`, and waits about 1 second between requests. It writes `data/ecwid-catalog.json` and `data/ecwid-catalog.csv`. Re-running uses the cache unless those files are deleted.
+
+Public storefront data includes name, SKU, category, description, suggested retail, image URL, and product URL. Wholesale cost and scannable barcodes are not published there.
 
 ## Run locally
 
@@ -26,6 +40,20 @@ npm start
 
 Open `http://localhost:4173`.
 
+- Dealer app: `http://localhost:4173/`
+- Territory map: More → Dealer territory map
+- Ordering page: `http://localhost:4173/order.html?dealer=manning`
+
+The ordering page asks for a shop address, geocodes it with the US Census geocoder (Nominatim fallback), and only continues if the point is inside a saved zone. Order submit repeats that check on the server.
+
+Sample zone: Klamath Basin. In-zone test address: `126 S 3rd St, Klamath Falls, OR 97601`. Out-of-zone test address: `1220 SW 5th Ave, Portland, OR 97204`.
+
+## Shared backend
+
+Zones and order requests are stored in `server/data/dealers.json` and `server/data/orders.json` by `npm start`. IndexedDB alone cannot share those records between the dealer app and the public ordering page.
+
+A dedicated Manning Tool Supabase project can replace the JSON files later. Schema draft: `supabase/schema.sql`. Do not reuse another app's Supabase project. GitHub Pages can host the static files, but zone editing and gated ordering need this server or an equivalent backend.
+
 ## Production build
 
 ```bash
@@ -33,10 +61,10 @@ npm run build
 npm run check
 ```
 
-GitHub Pages can serve the repository root or the `dist/` folder. Paths are relative so project Pages hosting at `/manning-tool-demo/` keeps working.
+Build output is `dist/`. GitHub Pages can serve the repository root or the `dist/` folder. Paths are relative so project Pages hosting at `/manning-tool-demo/` keeps working.
 
 ## Sample data
 
-The first screen can load the Cornwell-style sample catalog plus a generated route of about 250 shops and 300–400 techs. Import a real catalog at any time, or clear demo data from Settings.
+The first screen can load the imported web catalog plus a generated route of about 250 shops and 300–400 techs. Import a real catalog at any time, or clear demo data from Settings.
 
 Earlier clickable prototypes remain at `prototypes.html`.

@@ -39,7 +39,8 @@ main { flex: 1; padding: 12px 14px calc(88px + var(--safe-b)); display: flex; fl
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field label, label.chk { font-size: 11px; color: var(--sub); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
-label.chk { display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 14px; color: var(--ink); min-height: 36px; white-space: nowrap; }
+label.chk { display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 14px; color: var(--ink); min-height: 36px; white-space: normal; }
+a { color: #93c5fd; }
 .toggle-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 input, select, textarea { width: 100%; min-height: 44px; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid #3b4856; background: #0b1015; color: var(--ink); }
 input[type="checkbox"] { width: 20px; height: 20px; min-height: 20px; accent-color: var(--amber); flex: 0 0 auto; }
@@ -100,6 +101,9 @@ textarea { min-height: 72px; resize: vertical; }
 .sticky { position: sticky; top: 58px; z-index: 15; padding: 10px; gap: 7px; }
 .callout { background: #17202a; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 13px; color: var(--sub); }
 .install { display: flex; gap: 8px; }
+.zone-map { height: 320px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.cat-thumb { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 8px; float: right; margin-left: 8px; }
+.leaflet-container { background: #dbe4ee; font: inherit; }
 @media (min-width: 720px) {
   .app { max-width: 720px; }
 }

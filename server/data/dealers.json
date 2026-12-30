@@ -1,0 +1,32 @@
+{
+  "dealers": [
+    {
+      "id": "manning",
+      "name": "Manning Tool Company",
+      "showContact": true,
+      "contactName": "Route desk",
+      "contactPhone": "(541) 555-0140",
+      "contactEmail": "orders@example.com",
+      "zones": [
+        {
+          "id": "zone-klamath-basin",
+          "name": "Klamath Basin",
+          "geojson": {
+            "type": "Feature",
+            "properties": { "name": "Klamath Basin" },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [[
+                [-122.05, 42.05],
+                [-121.50, 42.05],
+                [-121.50, 42.42],
+                [-122.05, 42.42],
+                [-122.05, 42.05]
+              ]]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
