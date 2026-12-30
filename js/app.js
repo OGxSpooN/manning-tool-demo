@@ -18,7 +18,7 @@ import { downloadBlob, downloadText, esc, money, nowISO, todayISO, toCsv, uid } 
 import { catalogImportLabel, mergeImportedCatalog } from "./merge-catalog.js";
 import { renderZonesView } from "./zones.js";
 import { renderOrdersView } from "./orders-ui.js";
-import { patchOrder } from "./backend.js";
+import { patchOrder, setDealerAdminToken } from "./backend.js";
 
 const $ = (id) => document.getElementById(id);
 const viewEl = $("view");
@@ -1106,6 +1106,12 @@ function renderSettings() {
       <button type="button" class="btn sm" id="savePrice">Save defaults</button>
     </div>
     <div class="card">
+      <div class="lbl">Dealer admin token</div>
+      <div class="callout">Needed on the live site to save zones and review order requests. The token stays on this phone and is never committed to the repo.</div>
+      <div class="field"><label>Dealer admin token</label><input id="dealerToken" type="password" value="${esc(s.dealerAdminToken)}" autocomplete="off"></div>
+      <button type="button" class="btn sm primary" id="saveDealerToken">Save dealer token</button>
+    </div>
+    <div class="card">
       <div class="lbl">Datacap / IBN · API key only</div>
       <div class="callout">This panel stores a reporting API key or merchant ID on this phone. It never asks for a Datacap or IBN portal password.</div>
       <div class="field"><label>Datacap Reporting API key</label><input id="dcKey" type="password" value="${esc(s.datacapApiKey)}" autocomplete="off"></div>
@@ -1135,6 +1141,12 @@ function renderSettings() {
     state.settings.gpsMatchMeters = parseInt($("gpsM").value, 10) || 150;
     await persistSettings();
     toast("Defaults saved");
+  };
+  $("saveDealerToken").onclick = async () => {
+    state.settings.dealerAdminToken = $("dealerToken").value.trim();
+    setDealerAdminToken(state.settings.dealerAdminToken);
+    await persistSettings();
+    toast("Dealer token saved on this phone");
   };
   $("saveDc").onclick = async () => {
     state.settings.datacapApiKey = $("dcKey").value.trim();
@@ -1269,6 +1281,7 @@ async function boot() {
   try {
     const saved = await loadState();
     state.settings = mergeSettings(saved.settings);
+    setDealerAdminToken(state.settings.dealerAdminToken || "");
     state.catalog = saved.catalog || [];
     state.shops = saved.shops && saved.shops.length ? saved.shops : [WALKIN_SHOP];
     state.customers = saved.customers || [];

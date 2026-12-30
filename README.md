@@ -50,9 +50,13 @@ Sample zone: Klamath Basin. In-zone test address: `126 S 3rd St, Klamath Falls, 
 
 ## Shared backend
 
-Zones and order requests are stored in `server/data/dealers.json` and `server/data/orders.json` by `npm start`. IndexedDB alone cannot share those records between the dealer app and the public ordering page.
+The live site uses the dedicated Manning Tool Supabase project. Browser config is in `js/config.js` (URL + publishable key only). Address checks run in Edge Functions so the gate cannot be bypassed by editing the page.
 
-A dedicated Manning Tool Supabase project can replace the JSON files later. Schema draft: `supabase/schema.sql`. Do not reuse another app's Supabase project. GitHub Pages can host the static files, but zone editing and gated ordering need this server or an equivalent backend.
+- Migration: `supabase/migrations/0001_manning_init.sql`
+- Functions: `gate-address`, `submit-order`, `public-dealer`, `dealer-admin`
+- Dealer writes need the `DEALER_ADMIN_TOKEN` function secret, entered in Settings on the phone
+
+`npm start` remains a local fallback and stores the same records in `server/data/*.json`.
 
 ## Production build
 

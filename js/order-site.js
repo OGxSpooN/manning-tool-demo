@@ -1,6 +1,7 @@
+import { fetchDealer, gateAddress, submitOrder } from "./backend.js";
+
 const params = new URLSearchParams(location.search);
 const dealerId = params.get("dealer") || "manning";
-const apiBase = (params.get("api") || "").replace(/\/$/, "");
 
 const state = {
   dealer: null,
@@ -11,10 +12,6 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
-
-function api(path) {
-  return apiBase + path;
-}
 
 function money(n) {
   return "$" + (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -27,9 +24,7 @@ function esc(s) {
 }
 
 async function loadDealer() {
-  const res = await fetch(api("/api/dealers/" + encodeURIComponent(dealerId)));
-  if (!res.ok) throw new Error("Dealer ordering is unavailable.");
-  const data = await res.json();
+  const data = await fetchDealer(dealerId);
   state.dealer = data.dealer;
   $("dealerName").textContent = state.dealer.name + " ordering";
 }
@@ -92,16 +87,7 @@ async function checkAddress() {
   const address = $("addressInput").value.trim();
   $("gateMsg").textContent = "Checking address…";
   $("denyCard").classList.add("hide");
-  const res = await fetch(api("/api/gate"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ dealerId, address }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    $("gateMsg").textContent = data.error || "Could not check that address.";
-    return;
-  }
+  const data = await gateAddress(dealerId, address);
   if (!data.allowed) {
     state.allowed = false;
     $("shopApp").classList.add("hide");
@@ -124,12 +110,10 @@ async function checkAddress() {
   renderCatalog();
 }
 
-async function submitOrder() {
+async function submitCurrentOrder() {
   $("submitMsg").textContent = "Submitting…";
-  const res = await fetch(api("/api/orders"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
+  try {
+    const data = await submitOrder({
       dealerId,
       address: state.address,
       shopName: $("shopName").value,
@@ -137,21 +121,18 @@ async function submitOrder() {
       phone: $("phone").value,
       notes: $("notes").value,
       items: state.cart,
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    $("submitMsg").textContent = data.error || "Order was not accepted.";
-    if (res.status === 403) {
+    });
+    state.cart = [];
+    renderCart();
+    $("submitMsg").textContent = "Request " + data.order.id + " sent to the dealer. No payment was taken.";
+  } catch (err) {
+    $("submitMsg").textContent = err.message || "Order was not accepted.";
+    if (/outside/i.test(err.message || "")) {
       state.allowed = false;
       $("shopApp").classList.add("hide");
       $("gateCard").classList.remove("hide");
     }
-    return;
   }
-  state.cart = [];
-  renderCart();
-  $("submitMsg").textContent = "Request " + data.order.id + " sent to the dealer. No payment was taken.";
 }
 
 async function boot() {
@@ -159,11 +140,11 @@ async function boot() {
     await loadDealer();
     await loadCatalog();
   } catch (err) {
-    $("gateHint").textContent = err.message + " Start the local server with npm start.";
+    $("gateHint").textContent = err.message;
   }
   $("gateBtn").onclick = () => checkAddress().catch((err) => { $("gateMsg").textContent = err.message; });
   $("searchInput").oninput = renderCatalog;
-  $("submitBtn").onclick = () => submitOrder().catch((err) => { $("submitMsg").textContent = err.message; });
+  $("submitBtn").onclick = () => submitCurrentOrder();
 }
 
 boot();

@@ -1,4 +1,4 @@
-const CACHE = "mtc-pwa-v3";
+const CACHE = "mtc-pwa-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -17,7 +17,9 @@ const ASSETS = [
   "./js/scan.js",
   "./js/geo.js",
   "./js/merge-catalog.js",
+  "./js/config.js",
   "./js/backend.js",
+  "./js/order-site.js",
   "./js/zones.js",
   "./js/orders-ui.js",
   "./vendor/html5-qrcode.min.js",
