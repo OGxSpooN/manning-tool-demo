@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "start": "python3 -m http.server 4173",
+    "start": "node scripts/serve.mjs",
+    "import-catalog": "node scripts/import-ecwid-catalog.mjs",
     "build": "node scripts/build.js",
     "check": "node scripts/check-static.js"
   }

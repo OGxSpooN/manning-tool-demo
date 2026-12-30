@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f141a">
+  <title>Order request · Manning Tool Co.</title>
+  <link rel="stylesheet" href="css/order.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="bar"></div>
+      <div>
+        <h1 id="dealerName">Dealer ordering</h1>
+        <div class="muted" id="gateHint">Enter your shop address to continue.</div>
+      </div>
+    </div>
+
+    <div class="card" id="gateCard">
+      <div class="muted">This ordering page is limited to shops inside the dealer's mapped territory.</div>
+      <div class="field"><label>Shop street address</label><input id="addressInput" placeholder="Street, city, state ZIP" autocomplete="street-address"></div>
+      <button type="button" class="btn primary" id="gateBtn">Check address</button>
+      <div class="muted" id="gateMsg"></div>
+    </div>
+
+    <div class="card warn hide" id="denyCard">
+      <strong>Outside this territory</strong>
+      <div id="denyMsg"></div>
+      <div class="muted" id="denyContact"></div>
+    </div>
+
+    <div id="shopApp" class="hide">
+      <div class="card good">
+        <div class="muted" id="okAddr"></div>
+        <div class="field"><label>Search catalog</label><input id="searchInput" placeholder="SKU or tool name"></div>
+      </div>
+      <div id="catalogList"></div>
+      <div class="card">
+        <strong>Cart</strong>
+        <div id="cartList" class="muted">No items yet.</div>
+        <div class="field"><label>Shop name</label><input id="shopName" placeholder="Shop name"></div>
+        <div class="field"><label>Contact name</label><input id="contactName" placeholder="Your name"></div>
+        <div class="field"><label>Phone</label><input id="phone" placeholder="Phone" inputmode="tel"></div>
+        <div class="field"><label>Notes</label><textarea id="notes" placeholder="Need-by date or notes"></textarea></div>
+        <button type="button" class="btn good" id="submitBtn">Submit order request</button>
+        <div class="muted">No payment is taken here. The dealer reviews the request and follows up.</div>
+        <div class="muted" id="submitMsg"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/order-site.js"></script>
+</body>
+</html>

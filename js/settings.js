@@ -15,8 +15,10 @@ export const DEFAULT_SETTINGS = {
   receiptFormat: "standard",
   demoDataLoaded: false,
   catalogSource: "",
+  catalogImportedAt: "",
   stickyCategory: "Ratchets",
   lastShopId: "walkin",
+  dealerAdminToken: "",
   datacapApiKey: "",
   datacapMerchantId: "",
   datacapEnv: "production",
@@ -33,6 +35,7 @@ export function publicSettings(settings) {
   return {
     ...s,
     datacapApiKey: s.datacapApiKey ? "••••" + String(s.datacapApiKey).slice(-4) : "",
+    dealerAdminToken: s.dealerAdminToken ? "••••" : "",
   };
 }
 

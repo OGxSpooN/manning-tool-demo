@@ -1,0 +1,15 @@
+# Function JWT settings for the Manning Tool hosted backend.
+# Public ordering functions must accept the browser publishable key only.
+# Dealer admin checks DEALER_ADMIN_TOKEN in the function body.
+
+[functions.gate-address]
+verify_jwt = false
+
+[functions.submit-order]
+verify_jwt = false
+
+[functions.dealer-admin]
+verify_jwt = false
+
+[functions.public-dealer]
+verify_jwt = false

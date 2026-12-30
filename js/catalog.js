@@ -117,6 +117,11 @@ export function normalizeProduct(raw, index) {
     destination: destination || inferDestination(truck, storage, hold),
     notes: String(n.notes || "").trim(),
   });
+  product.description = String(n.description || n.product_description || raw.description || "").trim();
+  product.image_url = String(n.image_url || n.image || raw.image_url || "").trim();
+  product.product_url = String(n.product_url || n.url || raw.product_url || "").trim();
+  product.options = Array.isArray(raw.options) ? raw.options : (Array.isArray(n.options) ? n.options : []);
+  product.combinations = Array.isArray(raw.combinations) ? raw.combinations : (Array.isArray(n.combinations) ? n.combinations : []);
   return product;
 }
 
@@ -194,6 +199,8 @@ export function productSearchBlob(p) {
     p.location,
     p.destination,
     p.notes,
+    p.description,
+    p.subcategory,
   ].join(" ").toLowerCase();
 }
 
@@ -319,6 +326,9 @@ export function catalogToRows(catalog) {
     location: p.location || "",
     destination: p.destination || "Truck",
     notes: p.notes || "",
+    description: p.description || "",
+    image_url: p.image_url || "",
+    product_url: p.product_url || "",
   }));
 }
 

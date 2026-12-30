@@ -1,0 +1,16 @@
+{
+  "source": "https://store53972175.company.site/",
+  "sourceName": "Cornwell Quality Tools Online Catalog (Ecwid store 53972175)",
+  "importedAt": "2026-12-30T01:17:34.198Z",
+  "itemCount": 5129,
+  "sitemapProductCount": 5129,
+  "missing": {
+    "sku": 0,
+    "price": 0,
+    "image": 17,
+    "wholesale": 5129,
+    "barcodes": 5129,
+    "note": "Wholesale cost and scannable barcodes are not published on the public storefront. Storefront UI currently hides prices, but the public storefront JSON still includes suggested retail."
+  },
+  "withOptions": 0
+}

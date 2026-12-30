@@ -15,6 +15,10 @@ import { kvSet, loadState, putAll, putOne, saveCatalog } from "./db.js";
 import { backupFilename, buildBackup, parseBackup } from "./backup.js";
 import { cameraSupported, createWedgeListener } from "./scan.js";
 import { downloadBlob, downloadText, esc, money, nowISO, todayISO, toCsv, uid } from "./util.js";
+import { catalogImportLabel, mergeImportedCatalog } from "./merge-catalog.js";
+import { renderZonesView } from "./zones.js";
+import { renderOrdersView } from "./orders-ui.js";
+import { patchOrder, setDealerAdminToken } from "./backend.js";
 
 const $ = (id) => document.getElementById(id);
 const viewEl = $("view");
@@ -472,27 +476,32 @@ function stopScanner() {
 
 function renderCatalog() {
   const q = state.catalogQuery;
-  const rows = searchCatalog(state.catalog, q);
+  const matched = searchCatalog(state.catalog, q);
+  const rows = matched.slice(0, 80);
   viewEl.innerHTML = `
     <div class="card">
       <div class="lbl">Catalog · ${state.catalog.length} items</div>
       <div class="muted">Source: ${esc(state.settings.catalogSource || "none yet")}</div>
+      <div class="muted">${esc(state.settings.catalogImportedAt ? ("Imported " + state.settings.catalogImportedAt) : "")}</div>
       <div style="display:flex;gap:6px;">
         <input id="catSearch" placeholder="Search SKU, barcode, name, location" value="${esc(q)}">
         <button type="button" class="btn sm good" id="addItem" style="white-space:nowrap;">+ Add</button>
       </div>
       <div class="btn-row">
         <button type="button" class="btn sm primary" id="importBtn">Import Excel / CSV</button>
+        <button type="button" class="btn sm" id="importWebcat">Merge web catalog</button>
         <button type="button" class="btn sm" id="exportXlsx">Export Excel</button>
         <button type="button" class="btn sm" id="exportCsv">Export CSV</button>
       </div>
       <input type="file" id="fileImport" accept=".xlsx,.xls,.csv" class="hide">
     </div>
+    <div class="muted">${matched.length > rows.length ? ("Showing " + rows.length + " of " + matched.length + " matches. Search to narrow.") : ""}</div>
     <div id="catList">${rows.length ? rows.map(catalogRow).join("") : '<div class="muted">No matching items.</div>'}</div>
   `;
   $("catSearch").oninput = (e) => { state.catalogQuery = e.target.value; renderCatalog(); $("catSearch").focus(); $("catSearch").setSelectionRange(state.catalogQuery.length, state.catalogQuery.length); };
   $("addItem").onclick = () => openProductModal(null);
   $("importBtn").onclick = () => $("fileImport").click();
+  $("importWebcat").onclick = () => loadImportedCatalog(true);
   $("fileImport").onchange = onImportFile;
   $("exportXlsx").onclick = exportXlsx;
   $("exportCsv").onclick = exportCsv;
@@ -503,10 +512,12 @@ function renderCatalog() {
 
 function catalogRow(p) {
   return `<div class="list-row">
+    ${p.image_url ? `<img class="cat-thumb" src="${esc(p.image_url)}" alt="">` : ""}
     <div style="display:flex;justify-content:space-between;gap:6px;"><span class="badge sku">${esc(p.cornwell_sku)}</span><span class="badge dest">${esc(p.destination || "")}</span></div>
     <strong>${esc(p.name)}</strong>
-    <div class="muted">Barcode ${esc(p.scan_barcode || "none")} · ${esc(p.location || "")} · qty ${qtyOnHand(p)}</div>
+    <div class="muted">${esc(p.category || "")} · Barcode ${esc(p.scan_barcode || "none")} · ${esc(p.location || "")} · qty ${qtyOnHand(p)}</div>
     <div class="muted">Wholesale ${money(p.wholesale_price)} · Retail ${money(p.suggested_retail_price)}</div>
+    ${p.product_url ? `<div class="muted"><a href="${esc(p.product_url)}" target="_blank" rel="noopener">Product page</a></div>` : ""}
     <div class="row-actions">
       <button type="button" class="btn sm" data-open="${esc(p.cornwell_sku)}">Open</button>
       <button type="button" class="btn sm" data-edit="${esc(p.cornwell_sku)}">Edit</button>
@@ -876,12 +887,27 @@ function renderMore() {
   if (state.moreView === "payments") return renderPayments();
   if (state.moreView === "route") return renderRoute();
   if (state.moreView === "settings") return renderSettings();
+  if (state.moreView === "zones") {
+    return renderZonesView(viewEl, {
+      toast,
+      onBack: () => { state.moreView = "home"; renderMore(); },
+    });
+  }
+  if (state.moreView === "orders") {
+    return renderOrdersView(viewEl, {
+      toast,
+      onBack: () => { state.moreView = "home"; renderMore(); },
+      onConvert: convertOrderToInvoice,
+    });
+  }
   const openPays = paymentQueue(state.payments, state.customers).length;
   viewEl.innerHTML = `
     <div class="card">
       <div class="lbl">Route desk</div>
       <button type="button" class="btn" data-more="route">GPS stops & shop override</button>
       <button type="button" class="btn" data-more="payments">Missed / declined payments (${openPays})</button>
+      <button type="button" class="btn" data-more="orders">Online order requests</button>
+      <button type="button" class="btn" data-more="zones">Dealer territory map</button>
       <button type="button" class="btn" data-more="settings">Settings, backup, Datacap / IBN</button>
     </div>
     <div class="card">
@@ -1080,6 +1106,12 @@ function renderSettings() {
       <button type="button" class="btn sm" id="savePrice">Save defaults</button>
     </div>
     <div class="card">
+      <div class="lbl">Dealer admin token</div>
+      <div class="callout">Needed on the live site to save zones and review order requests. The token stays on this phone and is never committed to the repo.</div>
+      <div class="field"><label>Dealer admin token</label><input id="dealerToken" type="password" value="${esc(s.dealerAdminToken)}" autocomplete="off"></div>
+      <button type="button" class="btn sm primary" id="saveDealerToken">Save dealer token</button>
+    </div>
+    <div class="card">
       <div class="lbl">Datacap / IBN · API key only</div>
       <div class="callout">This panel stores a reporting API key or merchant ID on this phone. It never asks for a Datacap or IBN portal password.</div>
       <div class="field"><label>Datacap Reporting API key</label><input id="dcKey" type="password" value="${esc(s.datacapApiKey)}" autocomplete="off"></div>
@@ -1109,6 +1141,12 @@ function renderSettings() {
     state.settings.gpsMatchMeters = parseInt($("gpsM").value, 10) || 150;
     await persistSettings();
     toast("Defaults saved");
+  };
+  $("saveDealerToken").onclick = async () => {
+    state.settings.dealerAdminToken = $("dealerToken").value.trim();
+    setDealerAdminToken(state.settings.dealerAdminToken);
+    await persistSettings();
+    toast("Dealer token saved on this phone");
   };
   $("saveDc").onclick = async () => {
     state.settings.datacapApiKey = $("dcKey").value.trim();
@@ -1151,8 +1189,8 @@ async function restoreBackup(ev) {
 function firstRunHtml() {
   return `<div class="card accent">
     <div class="lbl">Set up this truck</div>
-    <p>Load the Cornwell-style sample catalog and a sample route, or import Brandon's real Excel/CSV catalog. Demo data can be cleared later.</p>
-    <button type="button" class="btn primary" id="frDemo">Load sample catalog & route</button>
+    <p>Load the imported Cornwell web catalog plus a sample route, or import Brandon's real Excel/CSV catalog. Demo data can be cleared later.</p>
+    <button type="button" class="btn primary" id="frDemo">Load catalog & sample route</button>
     <button type="button" class="btn" id="frImport">Import real catalog</button>
     <button type="button" class="btn sm" id="frEmpty">Start empty</button>
     <input type="file" id="fileImport" accept=".xlsx,.xls,.csv" class="hide">
@@ -1166,19 +1204,63 @@ function bindFirstRun() {
   $("frEmpty").onclick = async () => { state.meta.onboarded = true; await kvSet("meta", state.meta); renderScan(); };
 }
 
+async function fetchImportedCatalog() {
+  const res = await fetch("data/ecwid-catalog.json", { cache: "no-store" });
+  if (!res.ok) throw new Error("Imported catalog file is missing");
+  return res.json();
+}
+
+async function loadImportedCatalog(mergeExisting) {
+  const payload = await fetchImportedCatalog();
+  const items = payload.items || [];
+  state.catalog = mergeExisting ? mergeImportedCatalog(state.catalog, items) : mergeImportedCatalog([], items);
+  state.settings.catalogSource = catalogImportLabel(payload) || payload.source || "Ecwid web catalog";
+  state.settings.catalogImportedAt = payload.importedAt || "";
+  state.settings.demoDataLoaded = false;
+  await persistAll();
+  toast("Catalog now has " + state.catalog.length + " items");
+  render();
+}
+
+async function convertOrderToInvoice(order) {
+  for (const line of order.items || []) {
+    const hit = findProduct(state.catalog, line.sku);
+    const product = hit ? hit.product : {
+      cornwell_sku: line.sku,
+      name: line.name,
+      scan_barcode: "",
+      wholesale_price: 0,
+      suggested_retail_price: line.price,
+    };
+    state.lines = addInvoiceLine(state.lines, product, line.price || product.suggested_retail_price, line.qty);
+  }
+  await patchOrder(order.id, { status: "converted", invoiceNumber: state.invoiceNo });
+  toast("Order added to invoice");
+  setView("invoice");
+}
+
 async function loadDemoData() {
-  const csv = await fetch("cornwell-catalog.csv", { cache: "no-store" }).then((r) => r.text());
-  state.catalog = parseCsvText(csv);
+  let usedImport = false;
+  try {
+    const payload = await fetchImportedCatalog();
+    state.catalog = mergeImportedCatalog(parseCsvText(await fetch("cornwell-catalog.csv", { cache: "no-store" }).then((r) => r.text())), payload.items || []);
+    state.settings.catalogSource = catalogImportLabel(payload);
+    state.settings.catalogImportedAt = payload.importedAt || "";
+    usedImport = true;
+  } catch {
+    const csv = await fetch("cornwell-catalog.csv", { cache: "no-store" }).then((r) => r.text());
+    state.catalog = parseCsvText(csv);
+    state.settings.catalogSource = "Sample cornwell-catalog.csv";
+  }
   const seed = generateRouteSeed({ shopCount: 250 });
   state.shops = seed.shops;
   state.customers = seed.customers;
   state.payments = seed.payments;
-  state.settings.catalogSource = "Sample cornwell-catalog.csv";
   state.settings.demoDataLoaded = true;
   state.meta.onboarded = true;
   state.shop = WALKIN_SHOP;
   await persistAll();
-  toast("Loaded sample catalog and " + seed.customers.length + " customers");
+  toast((usedImport ? "Loaded imported catalog" : "Loaded sample catalog") + " and " + seed.customers.length + " customers");
   setView("scan");
 }
 
@@ -1199,6 +1281,7 @@ async function boot() {
   try {
     const saved = await loadState();
     state.settings = mergeSettings(saved.settings);
+    setDealerAdminToken(state.settings.dealerAdminToken || "");
     state.catalog = saved.catalog || [];
     state.shops = saved.shops && saved.shops.length ? saved.shops : [WALKIN_SHOP];
     state.customers = saved.customers || [];

@@ -1,0 +1,3 @@
+-- Hosted schema lives in supabase/migrations/0001_manning_init.sql.
+-- Apply that migration in the dedicated manning-tool Supabase project.
+-- Do not reuse another app's project.

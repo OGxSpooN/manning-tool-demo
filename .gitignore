@@ -1,2 +1,5 @@
 dist/
 .DS_Store
+.cache/
+server/data/runtime-orders.json
+server/data/runtime-zones.json
